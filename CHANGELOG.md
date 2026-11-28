@@ -14,6 +14,16 @@ https://git.coffeylabs.org/inbuxa/inbuxa-admin/releases.
 Every version PR adds that version's entry here. CI refuses a version this
 file has no entry for (`tools/changelog-check.sh`).
 
+## [27.1-rc.26] - 2026-11-28
+
+Pairs with inbuxa-server 27.1-rc.51. One help-text change.
+
+### Changed
+- ASN & GeoIP: the help on Settings › Security › Protection › ASN & GeoIP
+  says it's off on a new server, and that choosing URL Resource with empty
+  lists turns it on. A new server leaves it off from inbuxa-server
+  27.1-rc.51. (#272)
+
 ## [27.1-rc.25] - 2026-11-27
 
 Pairs with inbuxa-server 27.1-rc.50. The last release candidate before the
