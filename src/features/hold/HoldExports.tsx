@@ -27,7 +27,7 @@ import {
 import { ObjectPicker } from '@/components/common/ObjectPicker';
 import { useObjectLabel } from '@/lib/objectOptions';
 import { useSchemaStore } from '@/stores/schemaStore';
-import { toast } from '@/hooks/use-toast';
+import { toast, toastError } from '@/hooks/use-toast';
 import { formatSize, type LegalHold } from './legalHold';
 import { downloadExport, exportFileName, startExport, type HoldExport } from './holdExport';
 
@@ -68,11 +68,7 @@ export function ExportDialog({
       toast({ title: t('hold.export.started', 'Export started') });
       onStarted();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('hold.export.notStarted', 'The export didn’t start'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('hold.export.notStarted', 'The export didn’t start'), e);
     } finally {
       setBusy(false);
     }
@@ -146,11 +142,7 @@ function ExportRow({ hold, exp }: { hold: LegalHold; exp: HoldExport }) {
     try {
       await downloadExport(exp, exportFileName(hold.name, exp));
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('hold.export.downloadFailed', 'Couldn’t download the export'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('hold.export.downloadFailed', 'Couldn’t download the export'), e);
     } finally {
       setBusy(false);
     }

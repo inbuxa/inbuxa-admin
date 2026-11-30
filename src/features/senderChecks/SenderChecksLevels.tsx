@@ -20,6 +20,7 @@ import { useAccountStore } from '@/stores/accountStore';
 import type { JmapSetResponse } from '@/types/jmap';
 import { cn } from '@/lib/utils';
 import { CHECKS, currentLevel, LEVELS, levelValues, modeOf, type Check, type Level } from './levels';
+import { errorMessage } from '@/lib/errorMessage';
 
 const OBJECT = 'x:SenderAuth';
 
@@ -98,7 +99,7 @@ export function SenderChecksLevels({ onApplied }: { onApplied: () => void }) {
       setVersion((v) => v + 1);
       onApplied();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }

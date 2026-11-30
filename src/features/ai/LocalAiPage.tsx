@@ -45,6 +45,7 @@ import {
 } from './localAi';
 import { formNotices } from './formExtras';
 import { ExplanationsCard } from './explain/ExplanationsCard';
+import { errorMessage } from '@/lib/errorMessage';
 
 export const LOCAL_AI_VIEW = 'CustomComponent/LocalAi';
 
@@ -65,7 +66,7 @@ export function LocalAiPage() {
         if (!signal?.aborted) setStatus({ kind: 'ready', value });
       })
       .catch((e: unknown) => {
-        if (!signal?.aborted) setStatus({ kind: 'error', message: e instanceof Error ? e.message : String(e) });
+        if (!signal?.aborted) setStatus({ kind: 'error', message: errorMessage(e) });
       });
   }, []);
 
@@ -79,7 +80,7 @@ export function LocalAiPage() {
     setBusy(true);
     const outcome = await disableClassifier().catch((e: unknown) => ({
       ok: false,
-      message: e instanceof Error ? e.message : String(e),
+      message: errorMessage(e),
     }));
     setBusy(false);
     if (outcome.ok) {
@@ -240,7 +241,7 @@ function GuidedSetup({ status, onDone, onCancel }: { status: Status; onDone: () 
     const outcome = await enableWithModel({ name, url, model, prompt }, status.models).catch((e: unknown) => ({
       ok: false,
       property: undefined,
-      message: e instanceof Error ? e.message : String(e),
+      message: errorMessage(e),
     }));
     setBusy(false);
     if (outcome.ok) {
@@ -447,7 +448,7 @@ function LimitsCard({ canUpdate }: { canUpdate: boolean }) {
     const outcome = await saveLimits(load.value, next).catch((e: unknown) => ({
       ok: false,
       property: undefined,
-      message: e instanceof Error ? e.message : String(e),
+      message: errorMessage(e),
     }));
     setBusy(false);
     if (outcome.ok) {

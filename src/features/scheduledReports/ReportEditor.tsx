@@ -34,6 +34,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { createReport, updateReport, type Frequency, type ReportInput, type ScheduledReport } from './api';
 import { browserTimeZone, newReport, parseRecipients, SECTIONS, SERVER_WIDE, timeZones } from './describe';
 import { useSectionLabels } from './sections';
+import { errorMessage } from '@/lib/errorMessage';
 
 export function ReportEditor({
   report,
@@ -105,7 +106,7 @@ export function ReportEditor({
       }
       onClose(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorMessage(e));
     } finally {
       setSaving(false);
     }

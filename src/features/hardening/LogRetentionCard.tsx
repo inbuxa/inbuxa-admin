@@ -16,7 +16,7 @@ import { FileClock, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAccountStore } from '@/stores/accountStore';
-import { toast } from '@/hooks/use-toast';
+import { toastError } from '@/hooks/use-toast';
 import { fetchLogSettings, updateLogSettings, validDays, type KeepForDays } from './logSettings';
 
 export function LogRetentionCard() {
@@ -47,11 +47,7 @@ export function LogRetentionCard() {
       setKeep(days);
       setEditing(false);
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('logRetention.failed', 'Not saved'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('logRetention.failed', 'Not saved'), e);
     } finally {
       setBusy(false);
     }

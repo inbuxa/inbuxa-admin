@@ -13,6 +13,7 @@
 
 import { create } from 'zustand';
 import { streamExplanation, type ExplainFailure, type ExplainSubject, type Explanation } from './explain';
+import { errorMessage } from '@/lib/errorMessage';
 
 type PanelState =
   | { status: 'closed' }
@@ -64,7 +65,7 @@ export const useExplainStore = create<ExplainState>()((set, get) => ({
             status: 'failed',
             title,
             subject,
-            failure: { kind: 'refused', message: err instanceof Error ? err.message : String(err) },
+            failure: { kind: 'refused', message: errorMessage(err) },
           },
         });
       });

@@ -21,7 +21,7 @@ import { getAccountId, jmapGet, jmapSet } from '@/services/jmap/client';
 import { useAccountStore } from '@/stores/accountStore';
 import { useSchemaStore } from '@/stores/schemaStore';
 import type { JmapSetResponse } from '@/types/jmap';
-import { toast } from '@/hooks/use-toast';
+import { toastError } from '@/hooks/use-toast';
 import { fetchProtocolPolicy, type ProtocolPolicy } from '@/features/hardening/protocolPolicy';
 import { cn } from '@/lib/utils';
 import {
@@ -102,11 +102,7 @@ export function PortsTable({ onChanged }: { onChanged?: () => void }) {
       await load();
       onChanged?.();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('ports.failed', 'Not changed'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('ports.failed', 'Not changed'), e);
     } finally {
       setBusy(null);
     }
@@ -123,11 +119,7 @@ export function PortsTable({ onChanged }: { onChanged?: () => void }) {
       await load();
       onChanged?.();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('ports.failed', 'Not changed'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('ports.failed', 'Not changed'), e);
     } finally {
       setBusy(null);
     }

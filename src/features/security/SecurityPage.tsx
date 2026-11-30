@@ -23,7 +23,7 @@ import { LoadingFallback } from '@/components/common/LoadingFallback';
 import { getAccountId, jmapRequest } from '@/services/jmap/client';
 import { useSchemaStore } from '@/stores/schemaStore';
 import { useAccountStore } from '@/stores/accountStore';
-import { toast, useToast } from '@/hooks/use-toast';
+import { toast, toastError, useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { ExplainButton } from '@/features/ai/explain/ExplainButton';
 import { LegacyProtocolsPage } from '@/features/hardening/LegacyProtocolsPage';
@@ -39,6 +39,7 @@ import {
   type Acceptance,
   type Sorted,
 } from './acceptances';
+import { errorMessage } from '@/lib/errorMessage';
 
 interface Loaded {
   sorted: Sorted;
@@ -101,7 +102,7 @@ export function SecurityPage() {
       setLoaded(await load());
       setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorMessage(e));
     }
   }, [load]);
 
@@ -109,7 +110,7 @@ export function SecurityPage() {
     let live = true;
     load()
       .then((l) => live && setLoaded(l))
-      .catch((e: unknown) => live && setError(e instanceof Error ? e.message : String(e)));
+      .catch((e: unknown) => live && setError(errorMessage(e)));
     return () => {
       live = false;
     };
@@ -153,11 +154,7 @@ export function SecurityPage() {
       });
       await refresh();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('security.fixFailed', 'Not fixed'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('security.fixFailed', 'Not fixed'), e);
     } finally {
       setBusy(null);
     }
@@ -171,11 +168,7 @@ export function SecurityPage() {
       setNote('');
       await refresh();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('security.acceptFailed', 'Not accepted'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('security.acceptFailed', 'Not accepted'), e);
     } finally {
       setBusy(null);
     }
@@ -187,11 +180,7 @@ export function SecurityPage() {
       await removeAcceptance(acceptance);
       await refresh();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('security.removeFailed', 'Not removed'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('security.removeFailed', 'Not removed'), e);
     } finally {
       setBusy(null);
     }

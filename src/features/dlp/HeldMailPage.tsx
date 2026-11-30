@@ -28,7 +28,7 @@ import {
 import { PageHeader } from '@/components/common/PageHeader';
 import { LoadingFallback } from '@/components/common/LoadingFallback';
 import { useAccountStore } from '@/stores/accountStore';
-import { toast } from '@/hooks/use-toast';
+import { toast, toastError } from '@/hooks/use-toast';
 import { formatSize } from '@/features/hold/legalHold';
 import { Input } from '@/components/ui/input';
 import {
@@ -41,6 +41,7 @@ import {
   type HeldMessage,
 } from './api';
 import { detectorName } from './model';
+import { errorMessage } from '@/lib/errorMessage';
 
 type Load = { kind: 'loading' } | { kind: 'ready'; held: HeldMessage[] } | { kind: 'error'; message: string };
 
@@ -55,7 +56,7 @@ function ReadDialog({ message, onClose }: { message: HeldMessage; onClose: () =>
   useEffect(() => {
     fetchPreview(message.id)
       .then(setText)
-      .catch((e: unknown) => setFailed(e instanceof Error ? e.message : String(e)));
+      .catch((e: unknown) => setFailed(errorMessage(e)));
   }, [message.id]);
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -110,11 +111,7 @@ function DecideDialog({
       });
       onDone();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('held.decideFailed', 'Nothing was changed'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('held.decideFailed', 'Nothing was changed'), e);
     } finally {
       setBusy(false);
     }
@@ -198,11 +195,7 @@ function KeepDays() {
       setDays(Number(value));
       setEditing(false);
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('held.daysFailed', 'Not saved'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('held.daysFailed', 'Not saved'), e);
     } finally {
       setBusy(false);
     }

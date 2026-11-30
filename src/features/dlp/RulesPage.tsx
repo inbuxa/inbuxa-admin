@@ -19,7 +19,7 @@ import { Switch } from '@/components/ui/switch';
 import { PageHeader } from '@/components/common/PageHeader';
 import { LoadingFallback } from '@/components/common/LoadingFallback';
 import { useAccountStore } from '@/stores/accountStore';
-import { toast } from '@/hooks/use-toast';
+import { toastError } from '@/hooks/use-toast';
 import { deleteRule, fetchRules, RulesUnavailable, setRuleEnabled } from './api';
 import { describeRule, newRule, type Kind, type Rule } from './model';
 import { RuleEditor } from './RuleEditor';
@@ -60,11 +60,7 @@ function RulesPage({ kind }: { kind: Kind }) {
       await work();
       refetch();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('rules.notSaved', 'Not saved'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('rules.notSaved', 'Not saved'), e);
     }
   };
 

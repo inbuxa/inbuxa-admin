@@ -16,6 +16,7 @@ import { CheckCircle2, Loader2, Send, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { apiFetch } from '@/services/api';
 import { describeTestAnswer, type WebhookTestAnswer } from './webhookTest';
+import { errorMessage } from '@/lib/errorMessage';
 
 export function WebhookTestCard({ webhookId }: { webhookId: string }) {
   const { t } = useTranslation();
@@ -37,7 +38,7 @@ export function WebhookTestCard({ webhookId }: { webhookId: string }) {
       }
       setAnswer((await res.json()) as WebhookTestAnswer);
     } catch (e) {
-      setAnswer({ sent: false, error: e instanceof Error ? e.message : String(e) });
+      setAnswer({ sent: false, error: errorMessage(e) });
     } finally {
       setBusy(false);
     }

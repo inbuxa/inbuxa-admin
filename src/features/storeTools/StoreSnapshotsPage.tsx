@@ -24,6 +24,7 @@ import { deleteSnapshot, fetchSnapshots, takeSnapshot } from './api';
 import { newestFirst, type StoreSnapshot } from './model';
 import { Confirm, Empty, Facts } from './parts';
 import { number, useAction, usePolledList, when } from './hooks';
+import { errorMessage } from '@/lib/errorMessage';
 
 const running = (snapshots: StoreSnapshot[]) => snapshots.some((s) => s.status === 'running');
 
@@ -50,7 +51,7 @@ export function StoreSnapshotsPage() {
       await takeSnapshot();
       toast({ title: t('storeSnapshot.started', 'Snapshot started') });
     } catch (e) {
-      setRefusal(e instanceof Error ? e.message : String(e));
+      setRefusal(errorMessage(e));
     } finally {
       setTaking(false);
       refetch();

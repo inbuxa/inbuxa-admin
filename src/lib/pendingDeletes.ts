@@ -14,6 +14,7 @@
 
 import { create } from 'zustand';
 import type { JmapSetError } from '@/types/jmap';
+import { errorMessage } from '@/lib/errorMessage';
 
 /** How long Undo is offered before the delete is sent. */
 export const UNDO_MS = 8_000;
@@ -87,7 +88,7 @@ export function scheduleDelete(
       try {
         result = await commit(objectName, ids);
       } catch (e) {
-        const error: JmapSetError = { type: 'serverFail', description: e instanceof Error ? e.message : String(e) };
+        const error: JmapSetError = { type: 'serverFail', description: errorMessage(e) };
         result = { destroyed: [], errors: Object.fromEntries(ids.map((id) => [id, error])) };
       }
       release();

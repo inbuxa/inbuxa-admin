@@ -39,6 +39,7 @@ import { isFailing, scheduleText } from './describe';
 import { useSectionLabels } from './sections';
 import { ReportEditor } from './ReportEditor';
 import { DownloadDialog } from './DownloadDialog';
+import { errorMessage } from '@/lib/errorMessage';
 
 const OBJECT = 'inbuxa:ScheduledReport';
 
@@ -296,7 +297,7 @@ export function ScheduledReportsPage() {
       setError(null);
     } catch (e) {
       if (e instanceof ScheduledReportsUnavailable) setUnavailable(true);
-      else setError(e instanceof Error ? e.message : String(e));
+      else setError(errorMessage(e));
     }
   }, []);
 

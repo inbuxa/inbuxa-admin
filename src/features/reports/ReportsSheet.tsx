@@ -20,7 +20,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { getAccountId, jmapRequest } from '@/services/jmap/client';
 import { useAccountStore } from '@/stores/accountStore';
 import type { JmapSetResponse } from '@/types/jmap';
-import { toast } from '@/hooks/use-toast';
+import { toastError } from '@/hooks/use-toast';
 import {
   addressSet,
   constant,
@@ -167,11 +167,7 @@ export function ReportsSheet({ onSaved }: { onSaved?: () => void }) {
       setDraft(fresh.state);
       onSaved?.();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('reports.failed', 'Not saved'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('reports.failed', 'Not saved'), e);
     } finally {
       setBusy(false);
     }

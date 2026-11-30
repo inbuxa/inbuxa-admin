@@ -63,6 +63,7 @@ import {
   resolveAddresses,
 } from './shared';
 import { StateIcon } from './StateIcon';
+import { errorMessage } from '@/lib/errorMessage';
 
 const WATCH_MS = 5 * 60_000;
 
@@ -109,7 +110,7 @@ export function OrderCertificatePage() {
         setContact(d.providers.find((p) => p.contact.length > 0)?.contact[0] ?? '');
         setDirect(defaultDirect(d.providers));
       })
-      .catch((e: unknown) => live && setLoadError(e instanceof Error ? e.message : String(e)));
+      .catch((e: unknown) => live && setLoadError(errorMessage(e)));
     return () => {
       live = false;
     };
@@ -222,7 +223,7 @@ export function OrderCertificatePage() {
       if (id) setDomainId(id);
       setNewDomain(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }
@@ -259,7 +260,7 @@ export function OrderCertificatePage() {
       // Failsafe: an account added for this order is removed again when nothing uses it.
       if (made)
         await jmapSet('x:AcmeProvider', getAccountId('x:AcmeProvider'), { destroy: [made] }).catch(() => undefined);
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }
@@ -276,7 +277,7 @@ export function OrderCertificatePage() {
       if (failed) throw new Error(failed);
       setMadeDefault(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }

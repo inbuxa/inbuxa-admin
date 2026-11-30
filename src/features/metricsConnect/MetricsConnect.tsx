@@ -23,7 +23,7 @@ import { getApiBaseUrl } from '@/services/api';
 import { getAccountId, jmapGet, jmapSet } from '@/services/jmap/client';
 import { useAccountStore } from '@/stores/accountStore';
 import type { JmapSetResponse } from '@/types/jmap';
-import { toast } from '@/hooks/use-toast';
+import { toastError } from '@/hooks/use-toast';
 import {
   newPassword,
   otelValue,
@@ -158,11 +158,7 @@ export function MetricsConnect({ onSaved }: { onSaved?: () => void }) {
       setOtelDirty(false);
       onSaved?.();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('metricsConnect.failed', 'Not saved'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('metricsConnect.failed', 'Not saved'), e);
     } finally {
       setBusy(false);
     }

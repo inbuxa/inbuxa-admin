@@ -31,6 +31,7 @@ import {
   type AlertRecord,
   type AlertTemplate,
 } from './templates';
+import { errorMessage } from '@/lib/errorMessage';
 
 async function load(): Promise<{ alerts: AlertRecord[]; defaultDomain: string }> {
   const res = await jmapRequest([
@@ -137,7 +138,7 @@ export function AlertTemplates({ onCreated }: { onCreated?: () => void }) {
       await reload();
       onCreated?.();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }

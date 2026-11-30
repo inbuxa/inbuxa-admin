@@ -89,6 +89,7 @@ import {
   type RunKind,
   type SourceKind,
 } from './model';
+import { errorMessage } from '@/lib/errorMessage';
 
 type Load = { kind: 'loading' } | { kind: 'ready'; migrations: Migration[] } | { kind: 'error'; message: string };
 
@@ -100,7 +101,7 @@ function when(iso?: string | null): string {
 }
 
 function errorText(e: unknown): string {
-  return e instanceof Error ? e.message : String(e);
+  return errorMessage(e);
 }
 
 function failed(title: string, e: unknown) {

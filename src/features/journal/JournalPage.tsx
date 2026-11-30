@@ -63,13 +63,14 @@ import {
   type JournalEntry,
   type Who,
 } from './model';
+import { errorMessage } from '@/lib/errorMessage';
 
 function when(iso: string | null | undefined): string {
   return iso ? new Date(iso).toLocaleString() : '';
 }
 
 function message(e: unknown): string {
-  return e instanceof Error ? e.message : String(e);
+  return errorMessage(e);
 }
 
 // --- Search ---------------------------------------------------------------

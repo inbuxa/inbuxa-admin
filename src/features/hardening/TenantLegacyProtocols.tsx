@@ -21,7 +21,7 @@ import { useTranslation } from 'react-i18next';
 import { Loader2, ShieldCheck, ShieldOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAccountStore } from '@/stores/accountStore';
-import { toast } from '@/hooks/use-toast';
+import { toastError } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { getAccountId, jmapGet } from '@/services/jmap/client';
 import {
@@ -97,11 +97,7 @@ export function TenantLegacyProtocols({ tenantId }: { tenantId: string }) {
         setConfirming(false);
         await loaded(fetchTenantPolicy(tenantId));
       } catch (e) {
-        toast({
-          variant: 'destructive',
-          title: t('legacyProtocols.failed', 'The switch did not change'),
-          description: e instanceof Error ? e.message : String(e),
-        });
+        toastError(t('legacyProtocols.failed', 'The switch did not change'), e);
       } finally {
         setBusy(false);
       }

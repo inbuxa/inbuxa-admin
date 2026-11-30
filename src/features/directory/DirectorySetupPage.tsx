@@ -33,6 +33,7 @@ import { cn } from '@/lib/utils';
 import { directoryObject, PRESETS, type Connection, type Preset } from './presets';
 import { testDirectory, type DirectoryTestResult } from './directoryTest';
 import { DirectoryTestResults } from './DirectoryTestResults';
+import { errorMessage } from '@/lib/errorMessage';
 
 interface DomainRow {
   id: string;
@@ -116,7 +117,7 @@ export function DirectorySetupPage() {
     let live = true;
     loadDomains()
       .then((d) => live && setData(d))
-      .catch((e: unknown) => live && setError(e instanceof Error ? e.message : String(e)));
+      .catch((e: unknown) => live && setError(errorMessage(e)));
     return () => {
       live = false;
     };
@@ -168,7 +169,7 @@ export function DirectorySetupPage() {
       setStep(2);
       if (testAddress || preset.kind === 'Oidc') await runTest(id);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }
@@ -187,7 +188,7 @@ export function DirectorySetupPage() {
       }
       setResult({ opened: false, error: t('dirSetup.notLoaded', 'The server hasn’t loaded the directory yet.') });
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }
@@ -219,7 +220,7 @@ export function DirectorySetupPage() {
       }
       setStep(5);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }

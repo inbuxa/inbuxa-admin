@@ -18,6 +18,7 @@ import { CheckCircle2, CircleDashed, Globe, Loader2, RefreshCw, TriangleAlert, X
 import { Button } from '@/components/ui/button';
 import { apiFetch } from '@/services/api';
 import { cellFor, oldestCheck, type CellState, type ReachabilityAnswer } from './reachability';
+import { errorMessage } from '@/lib/errorMessage';
 
 const ICON: Record<CellState, ReactNode> = {
   reachable: <CheckCircle2 className="h-4 w-4 text-green-600 dark:text-green-400" />,
@@ -47,7 +48,7 @@ export function ReachabilityCard() {
     try {
       setAnswer(await fetchAnswer());
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }
@@ -57,7 +58,7 @@ export function ReachabilityCard() {
     let live = true;
     fetchAnswer()
       .then((a) => live && setAnswer(a))
-      .catch((e: unknown) => live && setError(e instanceof Error ? e.message : String(e)));
+      .catch((e: unknown) => live && setError(errorMessage(e)));
     return () => {
       live = false;
     };

@@ -47,10 +47,11 @@ import {
   type Draft,
   type FrontEnds,
 } from './model';
+import { errorMessage } from '@/lib/errorMessage';
 
 type Load = { kind: 'loading' } | { kind: 'ready'; current: FrontEnds } | { kind: 'error'; message: string };
 
-const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
+const message = (e: unknown) => errorMessage(e);
 
 function Section({ title, hint, children }: { title: string; hint: ReactNode; children: ReactNode }) {
   return (

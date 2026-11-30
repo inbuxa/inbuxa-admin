@@ -44,6 +44,7 @@ import { detectHosting, type DnsHosting } from './detect';
 import { useRecordChecks } from './useRecordChecks';
 import { CopyStep } from './CopyStep';
 import { ProgressRing, StateIcon } from './parts';
+import { errorMessage } from '@/lib/errorMessage';
 
 export interface DomainInfo {
   id: string;
@@ -186,7 +187,7 @@ export function ConnectDnsPage({ domainId }: { domainId: string }) {
         const [srvRes] = await jmapGet('x:DnsServer', getAccountId('x:DnsServer'), null, ['@type', 'description']);
         if (!cancelled) setServers(((srvRes?.[1] as { list?: ServerInfo[] })?.list ?? []) as ServerInfo[]);
       } catch (e) {
-        if (!cancelled) setLoadError(e instanceof Error ? e.message : String(e));
+        if (!cancelled) setLoadError(errorMessage(e));
       }
     })();
     return () => {
@@ -302,7 +303,7 @@ export function ConnectDnsPage({ domainId }: { domainId: string }) {
       if (madeServer) {
         await jmapSet('x:DnsServer', getAccountId('x:DnsServer'), { destroy: [madeServer] }).catch(() => undefined);
       }
-      setErrorText(e instanceof Error ? e.message : String(e));
+      setErrorText(errorMessage(e));
     } finally {
       setBusy(false);
     }

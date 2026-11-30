@@ -27,7 +27,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { toast } from '@/hooks/use-toast';
+import { toast, toastError } from '@/hooks/use-toast';
 import { IdPicker } from './IdPicker';
 import { JournalSelect } from '@/features/journal/JournalSelect';
 import { saveRule } from './api';
@@ -583,11 +583,7 @@ export function RuleEditor({ initial, onClose, onSaved }: { initial: Rule; onClo
       toast({ title: t('rules.saved', 'Rule saved') });
       onSaved();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('rules.notSaved', 'Not saved'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('rules.notSaved', 'Not saved'), e);
     } finally {
       setBusy(false);
     }

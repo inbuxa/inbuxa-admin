@@ -30,7 +30,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { toast } from '@/hooks/use-toast';
+import { toast, toastError } from '@/hooks/use-toast';
 import { useAccountStore } from '@/stores/accountStore';
 import { useAuthStore } from '@/stores/authStore';
 import { fetchSession } from '@/services/jmap/client';
@@ -207,11 +207,7 @@ function PasskeyRow({
       setEditing(false);
       onChanged();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('passkeys.renameFailed', 'The passkey wasn’t renamed'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('passkeys.renameFailed', 'The passkey wasn’t renamed'), e);
     } finally {
       setBusy(false);
     }
@@ -224,11 +220,7 @@ function PasskeyRow({
       toast({ title: t('passkeys.removed', 'Passkey removed') });
       onChanged();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('passkeys.removeFailed', 'The passkey wasn’t removed'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('passkeys.removeFailed', 'The passkey wasn’t removed'), e);
     } finally {
       setBusy(false);
       setConfirming(false);
@@ -362,11 +354,7 @@ function RemoveAll({
       toast({ title: t('passkeys.allRemoved', 'All passkeys removed') });
       onChanged();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('passkeys.removeFailed', 'The passkey wasn’t removed'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('passkeys.removeFailed', 'The passkey wasn’t removed'), e);
     } finally {
       setBusy(false);
       setConfirming(false);

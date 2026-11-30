@@ -34,6 +34,7 @@ import {
   type Profile,
   type RuleRecord,
 } from './rules';
+import { errorMessage } from '@/lib/errorMessage';
 
 const OBJECTS: LimitObject[] = ['x:MtaInboundThrottle', 'x:MtaOutboundThrottle', 'x:MtaQueueQuota'];
 
@@ -68,7 +69,7 @@ export function LimitsSetupPage() {
     let live = true;
     loadRules()
       .then((s) => live && setSaved(s))
-      .catch((e: unknown) => live && setError(e instanceof Error ? e.message : String(e)));
+      .catch((e: unknown) => live && setError(errorMessage(e)));
     return () => {
       live = false;
     };
@@ -132,7 +133,7 @@ export function LimitsSetupPage() {
           for (const e of Object.values(bad ?? {})) failed.push(e.description ?? e.type);
         }
       } catch (e) {
-        failed.push(e instanceof Error ? e.message : String(e));
+        failed.push(errorMessage(e));
       }
     }
     setBusy(false);

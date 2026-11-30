@@ -8,6 +8,7 @@
  * The console's toasts: one list for the whole app, outside React, so any
  * module can raise a toast with `toast()`. `<Toaster />` shows the list.
  */
+import { errorMessage } from '@/lib/errorMessage';
 import { useSyncExternalStore, type ReactNode } from 'react';
 
 /** At most this many show at once; the oldest goes first. */
@@ -88,5 +89,10 @@ function useToast() {
   return { toasts, toast, dismiss };
 }
 
-export { useToast, toast, dismiss as dismissToast, currentToasts };
+/** A failure toast: the title says what didn't happen, the description is what the error said. */
+function toastError(title: string, e: unknown) {
+  return toast({ variant: 'destructive', title, description: errorMessage(e) });
+}
+
+export { useToast, toast, toastError, dismiss as dismissToast, currentToasts };
 export type { ToasterToast, ToastVariant };

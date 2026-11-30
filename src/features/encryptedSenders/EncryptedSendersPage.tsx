@@ -22,7 +22,7 @@ import { LoadingFallback } from '@/components/common/LoadingFallback';
 import { getAccountId, jmapRequest, jmapSet } from '@/services/jmap/client';
 import { useAccountStore } from '@/stores/accountStore';
 import { useSchemaStore } from '@/stores/schemaStore';
-import { toast } from '@/hooks/use-toast';
+import { toastError } from '@/hooks/use-toast';
 import type { JmapSetResponse } from '@/types/jmap';
 import {
   entries,
@@ -41,6 +41,7 @@ import {
   type Expr,
   type Plan,
 } from './model';
+import { errorMessage } from '@/lib/errorMessage';
 
 function setFailure(res: JmapSetResponse | undefined, kind: 'notCreated' | 'notUpdated'): string | null {
   const bad = res?.[kind];
@@ -133,7 +134,7 @@ export function EncryptedSendersPage() {
         setLoadError(null);
       })
       .catch((e: unknown) => {
-        if (live) setLoadError(e instanceof Error ? e.message : String(e));
+        if (live) setLoadError(errorMessage(e));
       });
     return () => {
       live = false;
@@ -161,11 +162,7 @@ export function EncryptedSendersPage() {
       refetch();
       return true;
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('encryptedSenders.failed', 'Nothing changed'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('encryptedSenders.failed', 'Nothing changed'), e);
       return false;
     } finally {
       setBusy(null);
