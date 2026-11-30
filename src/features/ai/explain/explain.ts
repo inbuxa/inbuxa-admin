@@ -12,7 +12,7 @@
  */
 
 import { getAccountId, jmapRequest } from '@/services/jmap/client';
-import { apiFetch } from '@/services/api';
+import { ApiError, apiFetch } from '@/services/api';
 import { INBUXA_CAPABILITY } from '../localAi';
 
 /** What to explain: the `subject` of an `inbuxa:Explanation`. */
@@ -168,18 +168,21 @@ export async function streamExplanation(
   onText: (textSoFar: string) => void,
   signal?: AbortSignal,
 ): Promise<ExplainResult> {
-  const response = await apiFetch('/api/explain', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
-    body: JSON.stringify({ subject }),
-    signal,
-  });
-  if (response.status === 404 || response.status === 405 || !response.body) {
-    return requestExplanation(subject, signal);
-  }
-  if (!response.ok) {
+  let response: Response;
+  try {
+    response = await apiFetch('/api/explain', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+      body: JSON.stringify({ subject }),
+      signal,
+    });
+  } catch (e) {
+    // apiFetch throws an ApiError for any status that isn't ok
+    if (!(e instanceof ApiError)) throw e;
+    if (e.status === 404 || e.status === 405) return requestExplanation(subject, signal);
     return { ok: false, failure: failureFrom({ type: 'serverFail', description: 'unavailable' }) };
   }
+  if (!response.body) return requestExplanation(subject, signal);
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let buffer = '';

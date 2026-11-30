@@ -8,7 +8,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const apiFetch = vi.fn();
 const jmapRequest = vi.fn();
-vi.mock('@/services/api', () => ({ apiFetch: (...args: unknown[]) => apiFetch(...args) }));
+vi.mock('@/services/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/services/api')>()),
+  apiFetch: (...args: unknown[]) => apiFetch(...args),
+}));
 vi.mock('@/services/jmap/client', () => ({
   fetchSession: async () => ({ uploadUrl: 'https://mail.example.com/jmap/upload/{accountId}/' }),
   getAccountId: () => 'admin',
@@ -16,6 +19,7 @@ vi.mock('@/services/jmap/client', () => ({
 }));
 
 const { upgradeRelay, UploadNotDelivered } = await import('./api');
+const { ApiError } = await import('@/services/api');
 
 const binary = new File([new Uint8Array(8_375_168)], 'inbuxa-relay-x86_64-linux-musl');
 
@@ -33,9 +37,15 @@ describe('relay upgrade upload', () => {
     expect(jmapRequest).not.toHaveBeenCalled();
   });
 
+  // apiFetch throws an ApiError for a status that isn't ok, as the real one does
   it('treats a 413 from a same-site proxy the same way', async () => {
-    apiFetch.mockResolvedValue(new Response('too large', { status: 413 }));
+    apiFetch.mockRejectedValue(new ApiError(413, 'Payload Too Large', null));
     await expect(upgradeRelay('r1', binary, 'sig')).rejects.toBeInstanceOf(UploadNotDelivered);
+  });
+
+  it('says the upload failed, with the status, on any other refusal', async () => {
+    apiFetch.mockRejectedValue(new ApiError(500, 'Internal Server Error', null));
+    await expect(upgradeRelay('r1', binary, 'sig')).rejects.toThrow('The upload failed (500).');
   });
 
   it('uploads to the session path and hands the blob to Relay/set', async () => {

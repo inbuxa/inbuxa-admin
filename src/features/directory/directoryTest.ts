@@ -11,7 +11,7 @@
  * password doesn't count against anyone.
  */
 
-import { apiFetch } from '@/services/api';
+import { ApiError, apiFetch } from '@/services/api';
 
 export interface DirectoryTestResult {
   kind?: string;
@@ -43,14 +43,19 @@ export async function testDirectory(
 ): Promise<DirectoryTestResult | null> {
   // The server rebuilds directories a moment after a save.
   for (let attempt = 0; attempt < 5; attempt++) {
-    const res = await apiFetch('/api/directory/test', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ directoryId: id, address: address.trim() || CHECK_ADDRESS, password: password || undefined }),
-    });
-    if (!res.ok) {
-      const problem = (await res.json().catch(() => ({}))) as { detail?: string; title?: string };
-      throw new Error(problem.detail ?? problem.title ?? `The test failed (${res.status}).`);
+    let res: Response;
+    try {
+      res = await apiFetch('/api/directory/test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ directoryId: id, address: address.trim() || CHECK_ADDRESS, password: password || undefined }),
+      });
+    } catch (e) {
+      // apiFetch throws an ApiError for any status that isn't ok; its body
+      // is the server's problem details
+      if (!(e instanceof ApiError)) throw e;
+      const problem = (e.body && typeof e.body === 'object' ? e.body : {}) as { detail?: string; title?: string };
+      throw new Error(problem.detail ?? problem.title ?? `The test failed (${e.status}).`, { cause: e });
     }
     const body = (await res.json()) as DirectoryTestResult;
     if (body.opened || !body.error?.startsWith("The server hasn't loaded")) return body;

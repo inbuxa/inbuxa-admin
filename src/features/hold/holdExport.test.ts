@@ -7,14 +7,20 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const jmapRequest = vi.fn();
+const fetchSession = vi.fn();
 vi.mock('@/services/jmap/client', () => ({
-  fetchSession: vi.fn(),
+  fetchSession: () => fetchSession(),
   getAccountId: () => 'admin',
   jmapRequest: (...args: unknown[]) => jmapRequest(...args),
 }));
-vi.mock('@/services/api', () => ({ apiFetch: vi.fn() }));
+const apiFetch = vi.fn();
+vi.mock('@/services/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/services/api')>()),
+  apiFetch: (...args: unknown[]) => apiFetch(...args),
+}));
 
-const { exportFileName, fetchExports, startExport } = await import('./holdExport');
+const { downloadExport, exportFileName, fetchExports, startExport } = await import('./holdExport');
+const { ApiError } = await import('@/services/api');
 
 beforeEach(() => jmapRequest.mockReset());
 
@@ -68,5 +74,24 @@ describe('hold exports', () => {
     const exp = { id: 'e1', createdAt: '2026-09-28T10:00:00Z' } as Parameters<typeof exportFileName>[1];
     expect(exportFileName('Matter 4411 / Acme', exp)).toBe('Matter-4411-Acme-2026-09-28-e1.zip');
     expect(exportFileName('///', exp)).toBe('hold-2026-09-28-e1.zip');
+  });
+});
+
+describe('downloading an export', () => {
+  const exp = { blobId: 'b1', createdBy: 'alice' } as Parameters<typeof downloadExport>[0];
+
+  // apiFetch throws an ApiError for a status that isn't ok, as the real one does
+  it("says the file expired or is someone else's on a 404 or 403", async () => {
+    fetchSession.mockResolvedValue({});
+    for (const status of [404, 403]) {
+      apiFetch.mockRejectedValueOnce(new ApiError(status, '', null));
+      await expect(downloadExport(exp, 'x.zip')).rejects.toThrow("The file has expired, or it's alice's to download.");
+    }
+  });
+
+  it('gives the status for any other refusal', async () => {
+    fetchSession.mockResolvedValue({});
+    apiFetch.mockRejectedValueOnce(new ApiError(500, '', null));
+    await expect(downloadExport(exp, 'x.zip')).rejects.toThrow('Download failed (500)');
   });
 });
