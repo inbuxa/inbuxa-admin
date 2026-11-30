@@ -1074,6 +1074,9 @@ function BlobField({ value, onChange, readOnly, sieveScriptName, sieveInterprete
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [modified, setModified] = useState(false);
+  // inbuxa: content that didn't load isn't shown as empty, where typing and
+  // saving would replace it with only what was typed
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     if (!blobId || loaded) return;
@@ -1086,6 +1089,10 @@ function BlobField({ value, onChange, readOnly, sieveScriptName, sieveInterprete
         const accountId = getAccountId('x:Blob');
         const responses = await jmapGet('Blob', accountId, [blobId], ['data:asText']);
         if (cancelled) return;
+        if (responses[0]?.[0] === 'error') {
+          setFailed(true);
+          return;
+        }
         const result = responses[0]?.[1];
         const list = result?.list as Array<Record<string, unknown>> | undefined;
         if (list?.[0]) {
@@ -1094,8 +1101,8 @@ function BlobField({ value, onChange, readOnly, sieveScriptName, sieveInterprete
             setContent(data);
           }
         }
-        // eslint-disable-next-line no-empty
       } catch {
+        if (!cancelled) setFailed(true);
       } finally {
         if (!cancelled) {
           setLoading(false);
@@ -1120,6 +1127,25 @@ function BlobField({ value, onChange, readOnly, sieveScriptName, sieveInterprete
       <div className="flex items-center gap-2 text-sm text-muted-foreground py-2">
         <Loader2 className="h-4 w-4 animate-spin" />
         {t('field.loadingContent', 'Loading content...')}
+      </div>
+    );
+  }
+
+  if (failed) {
+    return (
+      <div className="flex flex-wrap items-center gap-2 py-2 text-sm text-destructive" role="alert">
+        {t('field.loadContentFailed', "Couldn't load the content, so it can't be edited yet.")}
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            setFailed(false);
+            setLoaded(false);
+          }}
+        >
+          {t('field.tryAgain', 'Try again')}
+        </Button>
       </div>
     );
   }

@@ -190,7 +190,9 @@
     "on": "On",
     "off": "Off",
     "default": "Default: {{value}}",
-    "changed": "changed"
+    "changed": "changed",
+    "loadContentFailed": "Couldn't load the content, so it can't be edited yet.",
+    "tryAgain": "Try again"
   },
   "filters": {
     "after": "After",
