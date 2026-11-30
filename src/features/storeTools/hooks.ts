@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from '@/hooks/use-toast';
 import { StoreToolUnavailable } from './api';
+import { errorMessage } from '@/lib/errorMessage';
 
 /** How often a page looks again while something runs; the server saves progress every 10 seconds. */
 const RUNNING_POLL_MS = 3_000;
@@ -44,7 +45,7 @@ export function usePolledList<T>(
         if (controller.signal.aborted) return;
         setLoad({
           kind: 'error',
-          message: e instanceof StoreToolUnavailable ? unavailable : e instanceof Error ? e.message : String(e),
+          message: e instanceof StoreToolUnavailable ? unavailable : errorMessage(e),
         });
       });
     return () => {
@@ -70,7 +71,7 @@ export function useAction(): {
       await action();
       return true;
     } catch (e) {
-      toast({ variant: 'destructive', title: fail, description: e instanceof Error ? e.message : String(e) });
+      toast({ variant: 'destructive', title: fail, description: errorMessage(e) });
       return false;
     } finally {
       setBusy(false);

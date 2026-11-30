@@ -15,6 +15,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getAccountId, jmapRequest } from '@/services/jmap/client';
 import type { JmapMethodCall } from '@/types/jmap';
+import { errorMessage } from '@/lib/errorMessage';
 
 export interface StorageUse {
   id: string;
@@ -170,10 +171,7 @@ async function fetchFacts(): Promise<ServerFacts> {
       (facts as Record<string, unknown>)[tag.slice(2)] = b.total;
     } else if (tag.startsWith('g:storage:')) {
       const kind = tag.slice('g:storage:'.length) as StorageUse['kind'];
-      facts.storage = [
-        ...(facts.storage ?? []),
-        ...storageRows(kind, (b.list as Record<string, unknown>[]) ?? []),
-      ];
+      facts.storage = [...(facts.storage ?? []), ...storageRows(kind, (b.list as Record<string, unknown>[]) ?? [])];
     } else if (tag === 'g:queue') {
       Object.assign(facts, summarizeQueue((b.list as QueuedRow[]) ?? []));
     }
@@ -193,7 +191,7 @@ export function useServerFacts(tick = 0) {
         setFacts(f);
         setError(null);
       })
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
+      .catch((e: unknown) => setError(errorMessage(e)));
   }, []);
 
   useEffect(() => {

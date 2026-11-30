@@ -30,7 +30,7 @@ import { LoadingFallback } from '@/components/common/LoadingFallback';
 import { ObjectPicker } from '@/components/common/ObjectPicker';
 import { useAccountStore } from '@/stores/accountStore';
 import { useSchemaStore } from '@/stores/schemaStore';
-import { toast } from '@/hooks/use-toast';
+import { toast, toastError } from '@/hooks/use-toast';
 import {
   delegateProblem,
   fetchLocks,
@@ -78,11 +78,7 @@ function PeopleDialog({
       });
       onDone();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('sharedMailbox.failed', 'Nothing changed'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('sharedMailbox.failed', 'Nothing changed'), e);
     } finally {
       setBusy(false);
     }
@@ -157,11 +153,7 @@ function StopDialog({ mailbox, onClose, onDone }: { mailbox: AccountLock; onClos
       toast({ title: t('sharedMailbox.stopped', 'No longer shared') });
       onDone();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('sharedMailbox.failed', 'Nothing changed'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('sharedMailbox.failed', 'Nothing changed'), e);
     } finally {
       setBusy(false);
     }

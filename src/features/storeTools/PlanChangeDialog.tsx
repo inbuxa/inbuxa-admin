@@ -31,6 +31,7 @@ import { useSchemaStore } from '@/stores/schemaStore';
 import { toast } from '@/hooks/use-toast';
 import type { Form } from '@/types/schema';
 import { planChange } from './api';
+import { errorMessage } from '@/lib/errorMessage';
 
 const BLOB_STORE = 'x:BlobStore';
 
@@ -65,7 +66,7 @@ export function PlanChangeDialog({ onClose, onPlanned }: { onClose: () => void; 
       onPlanned();
     } catch (e) {
       // The server's refusal says what to fix (CA-1), so it stays beside the fields.
-      setRefusal(e instanceof Error ? e.message : String(e));
+      setRefusal(errorMessage(e));
     } finally {
       setBusy(false);
     }

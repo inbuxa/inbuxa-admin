@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Loader2, Lock } from 'lucide-react';
 import { fetchTlsReports, type TlsExternalReport } from './api';
 import { summarizeTls, type TlsFailureKind } from './summarize';
+import { errorMessage } from '@/lib/errorMessage';
 
 const num = (n: number) => n.toLocaleString();
 
@@ -64,7 +65,7 @@ export function TlsSummaryCard() {
     let live = true;
     fetchTlsReports()
       .then((r) => live && setReports(r))
-      .catch((e: unknown) => live && setError(e instanceof Error ? e.message : String(e)));
+      .catch((e: unknown) => live && setError(errorMessage(e)));
     return () => {
       live = false;
     };
@@ -75,7 +76,7 @@ export function TlsSummaryCard() {
     try {
       return [reports ? summarizeTls(reports) : [], null] as const;
     } catch (e) {
-      return [[], e instanceof Error ? e.message : String(e)] as const;
+      return [[], errorMessage(e)] as const;
     }
   }, [reports]);
 

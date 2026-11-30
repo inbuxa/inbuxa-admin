@@ -24,6 +24,7 @@ import {
   saveExplainSettings,
   type ExplainSettings,
 } from './explain';
+import { errorMessage } from '@/lib/errorMessage';
 
 /**
  * inbuxa: Local AI › Explanations (ai-explain EX-21): the switch, which model
@@ -74,7 +75,7 @@ export function ExplanationsCard({ canUpdate, models }: { canUpdate: boolean; mo
     setError(null);
     const outcome = await saveExplainSettings(current, next).catch((e: unknown) => ({
       ok: false,
-      message: e instanceof Error ? e.message : String(e),
+      message: errorMessage(e),
     }));
     if (outcome.ok) {
       setCurrent(next);

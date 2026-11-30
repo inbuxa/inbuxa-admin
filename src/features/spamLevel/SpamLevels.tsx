@@ -20,7 +20,7 @@ import { getAccountId, jmapRequest } from '@/services/jmap/client';
 import { useAccountStore } from '@/stores/accountStore';
 import { useSchemaStore } from '@/stores/schemaStore';
 import type { JmapSetResponse } from '@/types/jmap';
-import { toast } from '@/hooks/use-toast';
+import { toastError } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { LEVEL_THRESHOLDS, LEVELS, levelOf, outcomes, type Level, type Thresholds } from './levels';
 
@@ -152,11 +152,7 @@ export function SpamLevels({ onApplied }: { onApplied?: () => void }) {
       setDraft(fresh);
       onApplied?.();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('spamLevels.failed', 'Not saved'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('spamLevels.failed', 'Not saved'), e);
     } finally {
       setBusy(false);
     }

@@ -96,6 +96,7 @@ import { useExplainStore } from '@/features/ai/explain/explainStore';
 import { useDirectoryLocks } from '@/features/lock/useDirectoryLocks';
 import { alertConditionWords } from '@/features/alerts/templates';
 import { expressionCell } from '@/components/expression/cell';
+import { errorMessage } from '@/lib/errorMessage';
 
 const ENUM_FILTER_COMBOBOX_THRESHOLD = 15;
 
@@ -543,7 +544,7 @@ export function DynamicList({ viewName }: DynamicListProps) {
         setItems(shown);
         setSelectedIds(new Set());
       } catch (err) {
-        setError(err instanceof Error ? err.message : String(err));
+        setError(errorMessage(err));
       } finally {
         setLoading(false);
       }
@@ -802,7 +803,7 @@ export function DynamicList({ viewName }: DynamicListProps) {
         setSelectAllMode(false);
         fetchData(currentAnchor, 0);
       } catch (err) {
-        setError(err instanceof Error ? err.message : String(err));
+        setError(errorMessage(err));
       } finally {
         setLoading(false);
       }
@@ -847,7 +848,7 @@ export function DynamicList({ viewName }: DynamicListProps) {
               fetchData(currentAnchor, 0);
             }
           } catch (err) {
-            setError(err instanceof Error ? err.message : String(err));
+            setError(errorMessage(err));
           } finally {
             setLoading(false);
           }

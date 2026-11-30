@@ -22,7 +22,7 @@ import { getAccountId, jmapRequest } from '@/services/jmap/client';
 import { useSchemaStore } from '@/stores/schemaStore';
 import { useAccountStore } from '@/stores/accountStore';
 import { resolveObject } from '@/lib/schemaResolver';
-import { toast } from '@/hooks/use-toast';
+import { toast, toastError } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import {
   checkNow,
@@ -34,6 +34,7 @@ import {
   type Settings,
 } from './api';
 import { grade, type Finding, type Fix, type Grade } from './grade';
+import { errorMessage } from '@/lib/errorMessage';
 
 /** DL-15: a node asked again within this long keeps its report. */
 const MIN_INTERVAL_MS = 10 * 60_000;
@@ -94,7 +95,7 @@ export function DeliverabilityPage() {
       return next;
     } catch (e) {
       if (e instanceof DeliverabilityUnavailable) setUnavailable(true);
-      else setError(e instanceof Error ? e.message : String(e));
+      else setError(errorMessage(e));
       return null;
     }
   }, [load]);
@@ -141,11 +142,7 @@ export function DeliverabilityPage() {
       const { id, checkedAt } = await checkNow();
       setWaiting({ id, since: checkedAt, until: Date.now() + POLL_FOR_MS });
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('deliv.checkFailed', 'Not started'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('deliv.checkFailed', 'Not started'), e);
     }
   };
 
@@ -159,11 +156,7 @@ export function DeliverabilityPage() {
       await setDisabledLists([...off]);
       await refresh();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('deliv.listSaveFailed', 'Not saved'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('deliv.listSaveFailed', 'Not saved'), e);
     } finally {
       setSavingList(null);
     }

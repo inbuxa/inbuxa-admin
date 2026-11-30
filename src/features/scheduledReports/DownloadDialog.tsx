@@ -25,6 +25,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { downloadReport, type ScheduledReport } from './api';
+import { errorMessage } from '@/lib/errorMessage';
 
 type Period = 'last' | '7' | '30' | 'custom';
 
@@ -54,7 +55,7 @@ export function DownloadDialog({ report, onClose }: { report: ScheduledReport; o
       } else await downloadReport(report, new Date(now.getTime() - Number(period) * DAY), now);
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }

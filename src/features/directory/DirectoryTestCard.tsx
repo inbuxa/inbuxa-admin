@@ -20,6 +20,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { CHECK_ADDRESS, testDirectory, type DirectoryTestResult } from './directoryTest';
 import { DirectoryTestResults, TestLine } from './DirectoryTestResults';
+import { errorMessage } from '@/lib/errorMessage';
 
 interface Props {
   directoryId: string;
@@ -65,7 +66,7 @@ export function DirectoryTestCard({ directoryId, kind, dirty }: Props) {
       if (which === 'check') setCheck(result);
       else setPerson(result);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorMessage(e));
     } finally {
       setBusy(null);
     }

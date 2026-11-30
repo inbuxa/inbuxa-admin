@@ -89,6 +89,7 @@ import {
   type ServerCertificate,
   type SettingsForm,
 } from './model';
+import { errorMessage } from '@/lib/errorMessage';
 
 /** The certificate choice for one ordered here or pasted (RL-27). */
 const ORDERED = 'ordered';
@@ -100,7 +101,7 @@ function when(iso?: string | null): string {
 }
 
 function errorText(e: unknown): string {
-  return e instanceof Error ? e.message : String(e);
+  return errorMessage(e);
 }
 
 /** Dialogs open on their first field, not on its ⓘ, whose help would pop open. */

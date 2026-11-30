@@ -28,7 +28,7 @@ import {
 import { ObjectPicker } from '@/components/common/ObjectPicker';
 import { useObjectLabel } from '@/lib/objectOptions';
 import { useSchemaStore } from '@/stores/schemaStore';
-import { toast } from '@/hooks/use-toast';
+import { toast, toastError } from '@/hooks/use-toast';
 import {
   draftProblem,
   EMPTY_SCOPE,
@@ -208,11 +208,10 @@ export function HoldDialog({
       });
       onDone();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: existing ? t('hold.updateFailed', 'Nothing changed') : t('hold.placeFailed', 'The hold wasn’t placed'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(
+        existing ? t('hold.updateFailed', 'Nothing changed') : t('hold.placeFailed', 'The hold wasn’t placed'),
+        e,
+      );
     } finally {
       setBusy(false);
     }
@@ -317,11 +316,7 @@ export function ReleaseDialog({ hold, onClose, onDone }: { hold: LegalHold; onCl
       toast({ title: t('hold.released', 'Hold released') });
       onDone();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('hold.releaseFailed', 'The hold is still in place'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('hold.releaseFailed', 'The hold is still in place'), e);
     } finally {
       setBusy(false);
     }

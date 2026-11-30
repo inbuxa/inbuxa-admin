@@ -51,6 +51,7 @@ import {
   resolveAddresses,
 } from './shared';
 import { StateIcon } from './StateIcon';
+import { errorMessage } from '@/lib/errorMessage';
 
 const WATCH_MS = 5 * 60_000;
 
@@ -95,7 +96,7 @@ export function CertificateSetupPage() {
         setContact(d.providers.find((p) => p.contact.length > 0)?.contact[0] ?? '');
         setDirect(defaultDirect(d.providers));
       })
-      .catch((e: unknown) => live && setLoadError(e instanceof Error ? e.message : String(e)));
+      .catch((e: unknown) => live && setLoadError(errorMessage(e)));
     return () => {
       live = false;
     };
@@ -236,7 +237,7 @@ export function CertificateSetupPage() {
       for (const id of made) {
         await jmapSet('x:AcmeProvider', getAccountId('x:AcmeProvider'), { destroy: [id] }).catch(() => undefined);
       }
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }

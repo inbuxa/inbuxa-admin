@@ -21,7 +21,7 @@ import { getAccountId, jmapGet, jmapSet } from '@/services/jmap/client';
 import { useAccountStore } from '@/stores/accountStore';
 import { useSchemaStore } from '@/stores/schemaStore';
 import type { JmapSetResponse } from '@/types/jmap';
-import { toast } from '@/hooks/use-toast';
+import { toast, toastError } from '@/hooks/use-toast';
 import { fetchLogSettings, updateLogSettings } from '@/features/hardening/logSettings';
 import { cn } from '@/lib/utils';
 import { fromParts, ITEMS, RETENTION_FIELDS, toParts, words, type Group, type Item, type Unit } from './items';
@@ -111,11 +111,7 @@ export function RetentionSheet({ onSaved }: { onSaved?: () => void }) {
       if (Object.keys(patch).length === 0) toast({ title: t('retention.saved', 'Saved') });
       onSaved?.();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('retention.failed', 'Not saved'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('retention.failed', 'Not saved'), e);
     } finally {
       setBusy(false);
     }

@@ -25,7 +25,7 @@ import {
 } from '@/components/ui/dialog';
 import { PageHeader } from '@/components/common/PageHeader';
 import { LoadingFallback } from '@/components/common/LoadingFallback';
-import { toast } from '@/hooks/use-toast';
+import { toast, toastError } from '@/hooks/use-toast';
 import { useAccountStore } from '@/stores/accountStore';
 import {
   DeletedAccountsUnavailable,
@@ -149,11 +149,7 @@ function RestoreDialog({ kept, onClose, onDone }: { kept: DeletedAccount; onClos
       toast({ title: t('deletedAccounts.restored', '{{name}} is back', { name: kept.name }) });
       onDone();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('deletedAccounts.restoreFailed', 'The account wasn’t restored'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('deletedAccounts.restoreFailed', 'The account wasn’t restored'), e);
     } finally {
       setBusy(false);
     }
@@ -205,11 +201,7 @@ function DestroyDialog({ kept, onClose, onDone }: { kept: DeletedAccount; onClos
       toast({ title: t('deletedAccounts.destroyed', '{{name}} was destroyed', { name: kept.name }) });
       onDone();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('deletedAccounts.destroyFailed', 'The account wasn’t destroyed'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('deletedAccounts.destroyFailed', 'The account wasn’t destroyed'), e);
     } finally {
       setBusy(false);
     }

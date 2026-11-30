@@ -14,6 +14,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiFetch, getApiBaseUrl } from '@/services/api';
 import type { DeliveryStage } from '@/features/troubleshoot/types';
+import { errorMessage } from '@/lib/errorMessage';
 
 export type Port25State =
   | { kind: 'idle' }
@@ -87,7 +88,7 @@ export function usePort25Check() {
         es.onerror = () =>
           finish(events.length > 0 ? verdict(events) : { kind: 'unknown', reason: 'The check could not run.' });
       } catch (e) {
-        setState({ kind: 'unknown', reason: e instanceof Error ? e.message : String(e) });
+        setState({ kind: 'unknown', reason: errorMessage(e) });
       }
     },
     [stop],

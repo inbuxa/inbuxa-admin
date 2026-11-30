@@ -22,7 +22,7 @@ import { AlertTriangle, Loader2, Lock, RotateCcw, ShieldCheck, ShieldOff } from 
 import { Button } from '@/components/ui/button';
 import { LoadingFallback } from '@/components/common/LoadingFallback';
 import { useAccountStore } from '@/stores/accountStore';
-import { toast } from '@/hooks/use-toast';
+import { toastError } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import {
   describeListener,
@@ -89,11 +89,7 @@ export function LegacyProtocolsPage() {
         setConfirming(false);
         await refresh();
       } catch (e) {
-        toast({
-          variant: 'destructive',
-          title: t('legacyProtocols.failed', 'The switch did not change'),
-          description: e instanceof Error ? e.message : String(e),
-        });
+        toastError(t('legacyProtocols.failed', 'The switch did not change'), e);
       } finally {
         setBusy(false);
       }

@@ -30,6 +30,7 @@ import { cn } from '@/lib/utils';
 import { currentMode, otherRules, plan, type Choice, type Current, type Expr, type RouteInfo } from './plan';
 import { presetForHost, RELAY_PRESETS, type RelayPreset } from './providers';
 import { usePort25Check } from './usePort25Check';
+import { errorMessage } from '@/lib/errorMessage';
 
 type Path = 'direct' | 'relay';
 
@@ -146,7 +147,7 @@ export function SendingSetupPage() {
           setUsername(mode.route.authUsername ?? '');
         }
       })
-      .catch((e: unknown) => live && setLoadError(e instanceof Error ? e.message : String(e)));
+      .catch((e: unknown) => live && setLoadError(errorMessage(e)));
     return () => {
       live = false;
     };
@@ -192,7 +193,7 @@ export function SendingSetupPage() {
     try {
       return { plan: plan(current, choice), error: null };
     } catch (e) {
-      return { plan: null, error: e instanceof Error ? e.message : String(e) };
+      return { plan: null, error: errorMessage(e) };
     }
   }, [current, choice]);
 
@@ -265,7 +266,7 @@ export function SendingSetupPage() {
     } catch (e) {
       // Failsafe: what this run added or changed is put back, newest first.
       for (const u of undo.reverse()) await u().catch(() => undefined);
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }

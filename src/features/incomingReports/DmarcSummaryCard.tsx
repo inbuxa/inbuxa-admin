@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { fetchDmarcReports, type DmarcExternalReport } from './api';
 import { summarizeDmarc, type DomainSummary, type Source } from './summarize';
+import { errorMessage } from '@/lib/errorMessage';
 
 /** Sources shown before "Show all". */
 const FIRST_SOURCES = 8;
@@ -239,7 +240,7 @@ export function DmarcSummaryCard() {
     let live = true;
     fetchDmarcReports()
       .then((r) => live && setReports(r))
-      .catch((e: unknown) => live && setError(e instanceof Error ? e.message : String(e)));
+      .catch((e: unknown) => live && setError(errorMessage(e)));
     return () => {
       live = false;
     };
@@ -250,7 +251,7 @@ export function DmarcSummaryCard() {
     try {
       return [reports ? summarizeDmarc(reports) : [], null] as const;
     } catch (e) {
-      return [[], e instanceof Error ? e.message : String(e)] as const;
+      return [[], errorMessage(e)] as const;
     }
   }, [reports]);
 

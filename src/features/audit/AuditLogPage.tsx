@@ -34,7 +34,7 @@ import {
 import { PageHeader } from '@/components/common/PageHeader';
 import { LoadingFallback } from '@/components/common/LoadingFallback';
 import { useAccountStore } from '@/stores/accountStore';
-import { toast } from '@/hooks/use-toast';
+import { toast, toastError } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import {
   AUDIT_ACTIONS,
@@ -136,11 +136,7 @@ export function AuditLogPage() {
       setVerification(await verifyChains());
       refetch();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('audit.verifyFailed', 'The check could not run'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('audit.verifyFailed', 'The check could not run'), e);
     } finally {
       setVerifying(false);
     }
@@ -457,8 +453,7 @@ function EventDetail({ event, onClose }: { event: AuditEvent | null; onClose: ()
           <>
             <DialogHeader>
               <DialogTitle>
-                {actionLabel(t, event.action)} · {targetKindLabel(event.target.kind)}{' '}
-                {targetName(event.target)}
+                {actionLabel(t, event.action)} · {targetKindLabel(event.target.kind)} {targetName(event.target)}
               </DialogTitle>
               <DialogDescription>{new Date(event.at).toLocaleString()}</DialogDescription>
             </DialogHeader>
@@ -478,9 +473,7 @@ function EventDetail({ event, onClose }: { event: AuditEvent | null; onClose: ()
               <dd className="flex items-center gap-2">
                 <OutcomeBadge outcome={event.outcome} />
                 {event.outcome.status === 'refused' && (
-                  <span className="text-muted-foreground">
-                    {event.outcome.description ?? event.outcome.error}
-                  </span>
+                  <span className="text-muted-foreground">{event.outcome.description ?? event.outcome.error}</span>
                 )}
               </dd>
               {event.reason && (
@@ -564,11 +557,7 @@ function ExportDialog({ filter, onClose }: { filter: AuditFilterInput; onClose: 
       });
       onClose();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('audit.exportFailed', 'Nothing was exported'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('audit.exportFailed', 'Nothing was exported'), e);
     } finally {
       setBusy(false);
     }
@@ -696,11 +685,7 @@ function RetentionDialog({
       await updateKeepForDays(parsed);
       onSaved(parsed);
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('audit.retentionFailed', 'Not saved'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('audit.retentionFailed', 'Not saved'), e);
     } finally {
       setBusy(false);
     }

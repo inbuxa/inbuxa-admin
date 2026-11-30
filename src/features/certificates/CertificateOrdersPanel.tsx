@@ -22,6 +22,7 @@ import { orderNames } from './names';
 import { canOrderAgain, orderAgainSet, renewalState, type RenewalState } from './orders';
 import { coveringCert, fmtDate, type CertRow, type Loaded, load, orderingMethod, pollOrders, refusal } from './shared';
 import { ORDER_WIZARD_VIEW } from './CertificateSetupCard';
+import { errorMessage } from '@/lib/errorMessage';
 
 interface State {
   data: Loaded;
@@ -95,7 +96,7 @@ export function CertificateOrdersPanel({ className }: { className?: string }) {
       await refresh();
       follow();
     } catch (e) {
-      setErrors((s) => ({ ...s, [domainId]: e instanceof Error ? e.message : String(e) }));
+      setErrors((s) => ({ ...s, [domainId]: errorMessage(e) }));
     } finally {
       setBusy(null);
     }

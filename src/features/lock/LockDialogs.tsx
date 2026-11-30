@@ -28,7 +28,7 @@ import {
 } from '@/components/ui/dialog';
 import { ObjectPicker } from '@/components/common/ObjectPicker';
 import { useSchemaStore } from '@/stores/schemaStore';
-import { toast } from '@/hooks/use-toast';
+import { toast, toastError } from '@/hooks/use-toast';
 import {
   ACCESS_LEVELS,
   delegateProblem,
@@ -205,11 +205,10 @@ export function LockDialog({
       });
       onDone();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: existing ? t('lock.updateFailed', 'Nothing changed') : t('lock.lockFailed', 'The account wasn’t locked'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(
+        existing ? t('lock.updateFailed', 'Nothing changed') : t('lock.lockFailed', 'The account wasn’t locked'),
+        e,
+      );
     } finally {
       setBusy(false);
     }
@@ -288,11 +287,7 @@ export function UnlockDialog({
       toast({ title: t('lock.unlocked', 'Account unlocked') });
       onDone();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('lock.unlockFailed', 'The account is still locked'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('lock.unlockFailed', 'The account is still locked'), e);
     } finally {
       setBusy(false);
     }

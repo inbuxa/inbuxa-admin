@@ -19,7 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { Share2 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { useAccountStore } from '@/stores/accountStore';
-import { toast } from '@/hooks/use-toast';
+import { toastError } from '@/hooks/use-toast';
 import {
   effectiveSwitch,
   fetchSharingPolicies,
@@ -68,11 +68,7 @@ export function SharingSwitches({ tenantId }: { tenantId?: string }) {
       await setSharingSwitch(tenantId ?? SERVER, key, on ? null : 'disabled');
       await load();
     } catch (e) {
-      toast({
-        variant: 'destructive',
-        title: t('sharingPolicy.failed', 'The switch did not change'),
-        description: e instanceof Error ? e.message : String(e),
-      });
+      toastError(t('sharingPolicy.failed', 'The switch did not change'), e);
     } finally {
       setBusy(null);
     }
