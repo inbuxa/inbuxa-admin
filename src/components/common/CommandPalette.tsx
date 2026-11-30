@@ -95,7 +95,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
         toggleTheme();
         break;
       case 'signOut':
-        signOut(navigate);
+        void signOut(navigate);
         break;
     }
   };

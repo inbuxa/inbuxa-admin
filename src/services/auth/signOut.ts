@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+import { flushPendingDeletes } from '@/lib/pendingDeletes';
 import { useAuthStore } from '@/stores/authStore';
 import { buildEndSessionUrl, getPostLogoutRedirectUri } from './oauth';
 
@@ -12,8 +13,10 @@ import { buildEndSessionUrl, getPostLogoutRedirectUri } from './oauth';
  * endpoint. Used by the account menu and the command palette. Both ways
  * replace the current page in the history, so Back after signing out doesn't
  * return to a console page that would only send the reader to sign in (#215).
+ * A delete still held for Undo is sent first, while the token still works.
  */
-export function signOut(navigate: (to: string, options?: { replace?: boolean }) => void): void {
+export async function signOut(navigate: (to: string, options?: { replace?: boolean }) => void): Promise<void> {
+  await flushPendingDeletes();
   const endSessionEndpoint = useAuthStore.getState().endSessionEndpoint;
   useAuthStore.getState().logout();
   if (endSessionEndpoint) {
