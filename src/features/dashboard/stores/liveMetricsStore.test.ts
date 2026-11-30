@@ -148,6 +148,39 @@ describe('live metrics stream lifecycle', () => {
     store.getState().unsubscribe();
   });
 
+  it('keeps reopening a dropped stream while the token fetch fails', async () => {
+    const store = await load();
+    store.getState().subscribe(new Set(['a']));
+    await vi.advanceTimersByTimeAsync(200);
+    vi.mocked(fetch).mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    vi.mocked(fetch).mockResolvedValueOnce(new Response('', { status: 502 }));
+    latest().onerror!();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(store.getState()).toMatchObject({ status: 'connecting', error: null });
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(store.getState().status).toBe('connecting');
+    expect(ScriptedSource.all).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(ScriptedSource.all).toHaveLength(2);
+    latest().onopen!();
+    expect(store.getState().status).toBe('open');
+  });
+
+  it('stops retrying once the dashboard is left', async () => {
+    const store = await load();
+    store.getState().subscribe(new Set(['a']));
+    await vi.advanceTimersByTimeAsync(200);
+    let fail!: (e: Error) => void;
+    vi.mocked(fetch).mockReturnValueOnce(new Promise((_, reject) => (fail = reject)));
+    latest().onerror!();
+    await vi.advanceTimersByTimeAsync(2000);
+    store.getState().unsubscribe();
+    fail(new TypeError('Failed to fetch'));
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(store.getState().status).toBe('idle');
+  });
+
   it('stops with the reason when it cannot get a token', async () => {
     const store = await load();
     vi.mocked(fetch).mockRejectedValue(new Error('offline'));
