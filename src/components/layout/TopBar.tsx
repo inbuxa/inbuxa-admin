@@ -288,7 +288,7 @@ function AccountMenu() {
             </span>
           </span>
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => signOut(navigate)}>
+        <DropdownMenuItem onClick={() => void signOut(navigate)}>
           <LogOut className="mr-2 h-4 w-4" />
           {t('logout', 'Logout')}
         </DropdownMenuItem>
