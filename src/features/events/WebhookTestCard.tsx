@@ -14,7 +14,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, Loader2, Send, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { apiFetch } from '@/services/api';
+import { ApiError, apiFetch } from '@/services/api';
 import { describeTestAnswer, type WebhookTestAnswer } from './webhookTest';
 import { errorMessage } from '@/lib/errorMessage';
 
@@ -27,14 +27,19 @@ export function WebhookTestCard({ webhookId }: { webhookId: string }) {
     setBusy(true);
     setAnswer(null);
     try {
-      const res = await apiFetch('/api/webhook/test', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ webhookId }),
-      });
-      if (!res.ok) {
-        const problem = (await res.json().catch(() => ({}))) as { detail?: string; title?: string };
-        throw new Error(problem.detail ?? problem.title ?? `The test failed (${res.status}).`);
+      let res: Response;
+      try {
+        res = await apiFetch('/api/webhook/test', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ webhookId }),
+        });
+      } catch (e) {
+        // apiFetch throws an ApiError for any status that isn't ok; its body
+        // is the server's problem details
+        if (!(e instanceof ApiError)) throw e;
+        const problem = (e.body && typeof e.body === 'object' ? e.body : {}) as { detail?: string; title?: string };
+        throw new Error(problem.detail ?? problem.title ?? `The test failed (${e.status}).`, { cause: e });
       }
       setAnswer((await res.json()) as WebhookTestAnswer);
     } catch (e) {

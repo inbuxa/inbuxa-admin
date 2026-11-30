@@ -16,7 +16,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, CircleDashed, Globe, Loader2, RefreshCw, TriangleAlert, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { apiFetch } from '@/services/api';
+import { ApiError, apiFetch } from '@/services/api';
 import { cellFor, oldestCheck, type CellState, type ReachabilityAnswer } from './reachability';
 import { errorMessage } from '@/lib/errorMessage';
 
@@ -28,10 +28,15 @@ const ICON: Record<CellState, ReactNode> = {
 };
 
 async function fetchAnswer(): Promise<ReachabilityAnswer> {
-  const res = await apiFetch('/api/ports/check');
-  if (!res.ok) {
-    const problem = (await res.json().catch(() => ({}))) as { detail?: string; title?: string };
-    throw new Error(problem.detail ?? problem.title ?? `The check failed (${res.status}).`);
+  let res: Response;
+  try {
+    res = await apiFetch('/api/ports/check');
+  } catch (e) {
+    // apiFetch throws an ApiError for any status that isn't ok; its body
+    // is the server's problem details
+    if (!(e instanceof ApiError)) throw e;
+    const problem = (e.body && typeof e.body === 'object' ? e.body : {}) as { detail?: string; title?: string };
+    throw new Error(problem.detail ?? problem.title ?? `The check failed (${e.status}).`, { cause: e });
   }
   return (await res.json()) as ReachabilityAnswer;
 }

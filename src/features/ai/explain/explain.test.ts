@@ -12,7 +12,8 @@ vi.mock('@/services/jmap/client', () => ({
   jmapRequest: (...args: unknown[]) => jmapRequest(...args),
 }));
 const apiFetch = vi.fn();
-vi.mock('@/services/api', () => ({
+vi.mock('@/services/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/services/api')>()),
   apiFetch: (...args: unknown[]) => apiFetch(...args),
 }));
 
@@ -30,6 +31,7 @@ import {
   valueText,
 } from './explain';
 import { normalizeTraceEvents } from '@/features/tracing/normalize';
+import { ApiError } from '@/services/api';
 
 beforeEach(() => jmapRequest.mockReset());
 
@@ -241,12 +243,20 @@ describe('streamExplanation (EX-23)', () => {
     expect(await streamExplanation(setting, () => {})).toEqual({ ok: false, failure: { kind: 'busy' } });
   });
 
+  // apiFetch throws an ApiError for a status that isn't ok, as the real one does
   it('falls back to the JMAP call on a server without the stream', async () => {
-    apiFetch.mockResolvedValue(new Response('not found', { status: 404 }));
+    apiFetch.mockRejectedValue(new ApiError(404, 'Not Found', null));
     jmapRequest.mockResolvedValue([
       ['inbuxa:Explanation/set', { created: { e: { text: 'Old.', model: 'q', node: 'n', elapsedMs: 1 } } }],
     ]);
     expect(await streamExplanation(setting, () => {})).toMatchObject({ ok: true, explanation: { text: 'Old.' } });
+  });
+
+  it('says the server is unavailable when the stream is refused', async () => {
+    apiFetch.mockRejectedValue(new ApiError(503, 'Service Unavailable', null));
+    const result = await streamExplanation(setting, () => {});
+    expect(result.ok).toBe(false);
+    expect(jmapRequest).not.toHaveBeenCalled();
   });
 
   it('parses one event block', () => {

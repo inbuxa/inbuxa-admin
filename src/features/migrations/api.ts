@@ -12,7 +12,7 @@
  * stored; it isn't kept here either.
  */
 
-import { apiFetch } from '@/services/api';
+import { ApiError, apiFetch } from '@/services/api';
 import { fetchSession, getAccountId, jmapRequest } from '@/services/jmap/client';
 import { fromServer, type Action, type Migration } from './model';
 
@@ -112,12 +112,17 @@ export async function downloadCsv(blobId: string, fileName: string, owner: strin
     .replace('{blobId}', encodeURIComponent(blobId))
     .replace('{name}', encodeURIComponent(fileName))
     .replace('{type}', encodeURIComponent('text/csv'));
-  const response = await apiFetch(pathOf(url));
-  if (!response.ok) {
+  let response: Response;
+  try {
+    response = await apiFetch(pathOf(url));
+  } catch (e) {
+    // apiFetch throws an ApiError for any status that isn't ok
+    if (!(e instanceof ApiError)) throw e;
     throw new Error(
-      response.status === 404 || response.status === 403
+      e.status === 404 || e.status === 403
         ? `The file has expired, or it's ${owner}'s to download.`
-        : `Download failed (${response.status})`,
+        : `Download failed (${e.status})`,
+      { cause: e },
     );
   }
   const href = URL.createObjectURL(await response.blob());

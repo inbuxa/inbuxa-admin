@@ -10,7 +10,7 @@
  * pushes what is saved here, and reads a relay's queues over its own link.
  */
 
-import { apiFetch } from '@/services/api';
+import { ApiError, apiFetch } from '@/services/api';
 import { fetchSession, getAccountId, jmapRequest } from '@/services/jmap/client';
 import { certRow } from '@/features/certificates/shared';
 import type { Relay, RelayMessage, ServerCertificate } from './model';
@@ -165,13 +165,15 @@ async function uploadRelease(file: File): Promise<string> {
       body: file,
     });
   } catch (e) {
-    // fetch rejects with a TypeError when no answer came back
-    if (e instanceof TypeError) throw new UploadNotDelivered(file.size);
+    // fetch rejects with a TypeError when no answer came back, and a proxy
+    // on the same site refuses it in the open with a 413. apiFetch throws
+    // an ApiError for any status that isn't ok.
+    if (e instanceof TypeError || (e instanceof ApiError && e.status === 413)) {
+      throw new UploadNotDelivered(file.size);
+    }
+    if (e instanceof ApiError) throw new Error(`The upload failed (${e.status}).`, { cause: e });
     throw e;
   }
-  // A proxy on the same site refuses it in the open
-  if (response.status === 413) throw new UploadNotDelivered(file.size);
-  if (!response.ok) throw new Error(`The upload failed (${response.status}).`);
   const blobId = ((await response.json()) as { blobId?: string }).blobId;
   if (!blobId) throw new Error('The server gave no blob id.');
   return blobId;
