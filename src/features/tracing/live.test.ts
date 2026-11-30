@@ -117,11 +117,40 @@ describe('streamLiveTrace', () => {
       await vi.advanceTimersByTimeAsync(1);
       expect(FakeSource.all).toHaveLength(i + 1);
     }
-    expect(apiFetch).toHaveBeenCalledTimes(1);
+    // one token per attempt: the server takes a token for 60 seconds only
+    expect(apiFetch).toHaveBeenCalledTimes(6);
     last().onerror!();
     expect(on.failed).toHaveBeenCalledWith({ reason: 'disconnected' });
     await vi.advanceTimersByTimeAsync(10_000);
     expect(FakeSource.all).toHaveLength(6);
+  });
+
+  it('reconnects with a new token, as an old one has run out', async () => {
+    apiFetch
+      .mockReset()
+      .mockResolvedValueOnce({ text: async () => 'tok1' })
+      .mockResolvedValueOnce({ text: async () => 'tok2' });
+    const on = handlers();
+    streamLiveTrace('filter=x', on);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(last().url).toBe('https://mail.example/api/live/tracing?token=tok1&filter=x');
+    last().onerror!();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(FakeSource.all).toHaveLength(2);
+    expect(last().url).toBe('https://mail.example/api/live/tracing?token=tok2&filter=x');
+  });
+
+  it('counts a reconnect whose token fetch fails as a try, and tries again', async () => {
+    const on = handlers();
+    streamLiveTrace('', on);
+    await vi.advanceTimersByTimeAsync(0);
+    apiFetch.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    last().onerror!();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(FakeSource.all).toHaveLength(1);
+    expect(on.failed).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(FakeSource.all).toHaveLength(2);
   });
 
   it('starts counting again after a reconnect opens', async () => {
