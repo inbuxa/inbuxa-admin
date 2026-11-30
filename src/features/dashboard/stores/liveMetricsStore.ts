@@ -60,7 +60,12 @@ function keepLatest(batch: Metric[]) {
   });
 }
 
-async function open(ids: Set<MetricId>) {
+function reconnectLater() {
+  reconnectTimer = setTimeout(() => void open(useLiveMetricsStore.getState().subscribedIds, true), RECONNECT_DELAY_MS);
+}
+
+/** `reconnect` is a dropped stream reopening: it keeps trying while the server can't be reached. */
+async function open(ids: Set<MetricId>, reconnect = false) {
   close();
   if (ids.size === 0) {
     useLiveMetricsStore.setState({ status: 'idle', subscribedIds: ids });
@@ -72,6 +77,12 @@ async function open(ids: Set<MetricId>) {
   try {
     token = await (await apiFetch('/api/token/metrics')).text();
   } catch (e) {
+    if (reconnect) {
+      // A server restarting answers nothing, or 502, for a while. Try again
+      // unless the dashboard was left meanwhile.
+      if (useLiveMetricsStore.getState().subscribedIds.size > 0) reconnectLater();
+      return;
+    }
     const message =
       e instanceof Error ? e.message : i18n.t('dashboard.liveMetricsFailed', 'Failed to connect to live metrics.');
     useLiveMetricsStore.setState({ status: 'error', error: message });
@@ -92,7 +103,7 @@ async function open(ids: Set<MetricId>) {
     if (source !== stream) return;
     close();
     useLiveMetricsStore.setState({ status: 'connecting' });
-    reconnectTimer = setTimeout(() => void open(useLiveMetricsStore.getState().subscribedIds), RECONNECT_DELAY_MS);
+    reconnectLater();
   };
 }
 
