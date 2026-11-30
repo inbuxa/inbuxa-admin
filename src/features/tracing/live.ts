@@ -54,8 +54,9 @@ export interface LiveEvents {
 
 /**
  * Opens the live trace stream. `query` is everything but the token, which
- * is fetched first, as EventSource can't send headers. Returns a function
- * that stops it for good: no reconnects and no more callbacks after it.
+ * is fetched first, as EventSource can't send headers. A token is good for
+ * 60 seconds, so each reconnect fetches a new one. Returns a function that
+ * stops it for good: no reconnects and no more callbacks after it.
  */
 export function streamLiveTrace(query: string, on: LiveEvents): () => void {
   let source: EventSource | null = null;
@@ -70,8 +71,30 @@ export function streamLiveTrace(query: string, on: LiveEvents): () => void {
     source = null;
   };
 
-  const connect = (url: string) => {
-    const es = new EventSource(url);
+  const retryOrGiveUp = () => {
+    if (retries < RETRIES) {
+      retries++;
+      retry = setTimeout(() => void connect(), RETRY_DELAY_MS);
+    } else {
+      stopped = true;
+      on.failed({ reason: 'disconnected' });
+    }
+  };
+
+  const connect = async () => {
+    let token: string;
+    try {
+      token = await (await apiFetch('/api/token/tracing')).text();
+    } catch (e) {
+      if (stopped) return;
+      // The first attempt says why it couldn't start; a reconnect tries again.
+      if (retries === 0) on.failed({ reason: 'start', message: e instanceof Error ? e.message : null });
+      else retryOrGiveUp();
+      return;
+    }
+    if (stopped) return;
+    const rest = query ? `&${query}` : '';
+    const es = new EventSource(`${getApiBaseUrl()}/api/live/tracing?token=${encodeURIComponent(token)}${rest}`);
     source = es;
     es.onopen = () => {
       if (stopped) return;
@@ -93,28 +116,11 @@ export function streamLiveTrace(query: string, on: LiveEvents): () => void {
       if (stopped || es !== source) return;
       es.close();
       source = null;
-      if (retries < RETRIES) {
-        retries++;
-        retry = setTimeout(() => connect(url), RETRY_DELAY_MS);
-      } else {
-        stopped = true;
-        on.failed({ reason: 'disconnected' });
-      }
+      retryOrGiveUp();
     };
   };
 
-  void (async () => {
-    let token: string;
-    try {
-      token = await (await apiFetch('/api/token/tracing')).text();
-    } catch (e) {
-      if (!stopped) on.failed({ reason: 'start', message: e instanceof Error ? e.message : null });
-      return;
-    }
-    if (stopped) return;
-    const rest = query ? `&${query}` : '';
-    connect(`${getApiBaseUrl()}/api/live/tracing?token=${encodeURIComponent(token)}${rest}`);
-  })();
+  void connect();
 
   return stop;
 }
