@@ -15,7 +15,7 @@ import { PageHeader } from '@/components/common/PageHeader';
 import { HelpPanel } from '@/help/HelpPanel';
 import { ObjectHoverCard } from '@/features/hovercards/ObjectHoverCard';
 import { iconForView } from '@/lib/viewIcon';
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -475,10 +475,15 @@ export function DynamicList({ viewName }: DynamicListProps) {
     return [{ property: sort.field, isAscending: sort.ascending }];
   }, [sort]);
 
+  // inbuxa: each fetch is numbered, and a reply that arrives after a newer
+  // fetch started is dropped. The same list is reused when the route moves
+  // to another list, so a slow reply could show the old list's rows.
+  const fetchSeq = useRef(0);
   const fetchData = useCallback(
     async (anchor: string | null, anchorOffset: number = 1) => {
       if (!resolved || !resolved.list || !schema) return;
 
+      const seq = ++fetchSeq.current;
       const { obj, list } = resolved;
       setLoading(true);
       setError(null);
@@ -509,6 +514,7 @@ export function DynamicList({ viewName }: DynamicListProps) {
         }
 
         const responses = await jmapQueryAndGet(obj.objectName, accountId, queryOptions, properties);
+        if (seq !== fetchSeq.current) return;
 
         const queryResp = responses[0];
         const getResp = responses[1];
@@ -544,9 +550,9 @@ export function DynamicList({ viewName }: DynamicListProps) {
         setItems(shown);
         setSelectedIds(new Set());
       } catch (err) {
-        setError(errorMessage(err));
+        if (seq === fetchSeq.current) setError(errorMessage(err));
       } finally {
-        setLoading(false);
+        if (seq === fetchSeq.current) setLoading(false);
       }
     },
     [resolved, schema, viewName, buildFilter, buildSort, t],
