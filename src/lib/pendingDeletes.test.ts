@@ -98,3 +98,19 @@ describe('scheduleDelete', () => {
     expect(commit).toHaveBeenCalledTimes(2);
   });
 });
+
+// Real timers: fake ones stop the clock this measures.
+describe('a large delete', () => {
+  it('holds and releases a select-all of 50,000 ids without freezing the tab', async () => {
+    usePendingDeletes.setState({ pending: {}, versions: {} });
+    const ids = Array.from({ length: 50_000 }, (_, i) => `id${i}`);
+    const earlier = scheduleDelete('x:QueuedMessage', ['id7', 'other'], ok, 60_000);
+    const start = performance.now();
+    const s = scheduleDelete('x:QueuedMessage', ids, ok, 60_000);
+    expect(s.undo()).toBe(true);
+    // Scanning arrays inside the loop took about two seconds here.
+    expect(performance.now() - start).toBeLessThan(500);
+    expect(usePendingDeletes.getState().pending['x:QueuedMessage']).toEqual(['other']);
+    earlier.undo();
+  });
+});
