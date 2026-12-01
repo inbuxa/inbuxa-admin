@@ -13,7 +13,7 @@
 import { apiFetch } from '@/services/api';
 import { fetchSession, getAccountId, jmapRequest } from '@/services/jmap/client';
 
-export const INBUXA_CAPABILITY = 'urn:inbuxa:jmap';
+const INBUXA_CAPABILITY = 'urn:inbuxa:jmap';
 export const PAGE_SIZE = 50;
 
 export type AuditAction =
@@ -31,7 +31,7 @@ export const AUDIT_ACTIONS: AuditAction[] = [
   'verify',
 ];
 
-export interface AuditActor {
+interface AuditActor {
   accountId?: string;
   name: string;
   tenantId?: string;
@@ -47,7 +47,7 @@ export type AuditVia =
   | { kind: 'recovery' }
   | { kind: 'migration'; id: number };
 
-export interface AuditTarget {
+interface AuditTarget {
   kind: string;
   id?: string;
   name?: string;
@@ -288,7 +288,7 @@ function saveBlob(blob: Blob, fileName: string) {
   setTimeout(() => URL.revokeObjectURL(href), 10_000);
 }
 
-export interface ChainReport {
+interface ChainReport {
   node: number;
   entries: number;
   firstSeq: number;

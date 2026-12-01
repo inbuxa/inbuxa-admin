@@ -12,9 +12,9 @@
 
 export type Kind = 'dlp' | 'transport';
 export type Direction = 'outgoing' | 'incoming' | 'any';
-export type Position = 'top' | 'bottom';
+type Position = 'top' | 'bottom';
 
-export interface DetectorMin {
+interface DetectorMin {
   id: string;
   atLeast: number;
 }
@@ -224,7 +224,7 @@ function size(bytes: number): string {
   return `${bytes} bytes`;
 }
 
-export function describeCondition(c: Condition): string {
+function describeCondition(c: Condition): string {
   switch (c.type) {
     case 'senderAddress':
       return `the sender is ${list(c.addresses)}`;
@@ -280,7 +280,7 @@ export function describeCondition(c: Condition): string {
   }
 }
 
-export function describeAction(a: Action): string {
+function describeAction(a: Action): string {
   switch (a.type) {
     case 'addDisclaimer':
       return `add a disclaimer at the ${a.position}`;

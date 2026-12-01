@@ -23,12 +23,12 @@ export const SETTINGS_LAYOUT_NAME = 'Settings';
 export const SETTINGS_OVERVIEW_VIEW = 'CustomComponent/SettingsOverview';
 
 /** A page: its view, and a plainer label than the schema's where one helps. */
-export interface SettingsPage {
+interface SettingsPage {
   viewName: string;
   label?: string;
 }
 
-export interface SettingsGroup {
+interface SettingsGroup {
   name: string;
   /** Protocol-level detail most servers never touch: drawn last and dimmed. */
   advanced?: boolean;

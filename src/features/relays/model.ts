@@ -11,9 +11,9 @@
  * page edits its settings in.
  */
 
-export type LinkCa = 'current' | 'both' | 'old';
+type LinkCa = 'current' | 'both' | 'old';
 
-export type LinkState = 'connecting' | 'joining' | 'linked' | 'down' | 'joinFailed';
+type LinkState = 'connecting' | 'joining' | 'linked' | 'down' | 'joinFailed';
 
 /** What a relay last said of itself, over one node's link. */
 export interface RelayStatus {
@@ -107,12 +107,12 @@ export interface Relay {
   updatedAt: string;
 }
 
-export interface EnvelopeAddress {
+interface EnvelopeAddress {
   email: string;
   parameters?: Record<string, string | null> | null;
 }
 
-export interface DeliveryStatus {
+interface DeliveryStatus {
   smtpReply: string;
   delivered: 'queued' | 'yes' | 'no' | 'unknown';
   mx?: string | null;
@@ -162,9 +162,9 @@ export type Attention =
   | { kind: 'linkCaWaiting' };
 
 /** A spool this full is worth a line. */
-export const SPOOL_WARN = 0.8;
+const SPOOL_WARN = 0.8;
 /** A certificate this close to expiring is worth a line. */
-export const CERTIFICATE_WARN_DAYS = 14;
+const CERTIFICATE_WARN_DAYS = 14;
 
 /** What the relay said last, over whichever link heard from it most recently. */
 export function latestStatus(relay: Relay): RelayStatus | null {
@@ -289,7 +289,7 @@ export function parseDuration(text: string): number | null {
 }
 
 /** A list in a text box: one item per comma or line, blanks dropped. */
-export function parseList(text: string): string[] {
+function parseList(text: string): string[] {
   return text
     .split(/[\n,]/)
     .map((s) => s.trim())
@@ -441,7 +441,7 @@ export function waiting(message: RelayMessage): { to: string; reply: string }[] 
 // ---- who may dial the link (RL-33) ----
 
 /** The most entries the relay takes in `linkAllowFrom`. */
-export const MAX_ALLOW = 64;
+const MAX_ALLOW = 64;
 
 interface Range {
   v6: boolean;

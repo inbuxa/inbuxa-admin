@@ -18,7 +18,7 @@ import { useAccountStore } from '@/stores/accountStore';
 import { fetchChanges } from './api';
 import { isUnresolved } from './model';
 
-export const BLOB_STORE_CHANGES_VIEW = 'CustomComponent/BlobStoreChanges';
+const BLOB_STORE_CHANGES_VIEW = 'CustomComponent/BlobStoreChanges';
 const CHANGES_HREF = `/Settings/${BLOB_STORE_CHANGES_VIEW}`;
 /** A change only appears when a node restarts, so there's no hurry to notice. */
 const LOOK_AGAIN_MS = 5 * 60_000;

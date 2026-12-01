@@ -21,7 +21,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getAccountId, jmapRequest } from '@/services/jmap/client';
 
-export type NodeStatus = 'active' | 'stale' | 'inactive';
+type NodeStatus = 'active' | 'stale' | 'inactive';
 
 export interface ClusterNodeRow {
   hostname: string;

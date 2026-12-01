@@ -264,7 +264,7 @@ export const DEFAULT_EXPLAIN: ExplainSettings = {
   explainCeiling: 45_000,
 };
 
-export function parseExplainSettings(raw: Record<string, unknown>): ExplainSettings {
+function parseExplainSettings(raw: Record<string, unknown>): ExplainSettings {
   return {
     explainEnabled: typeof raw.explainEnabled === 'boolean' ? raw.explainEnabled : DEFAULT_EXPLAIN.explainEnabled,
     explainModelId: typeof raw.explainModelId === 'string' && raw.explainModelId ? raw.explainModelId : null,

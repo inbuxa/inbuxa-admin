@@ -95,7 +95,7 @@ export function seriesBucketValue(series: Series, slice: Metric[]): number | nul
  * the other nodes' copies, with the queue drifted below zero (stored
  * unsigned, so a 20-digit number) and the accounts and domains at 0.
  */
-export const CLUSTER_GAUGES = new Set<MetricId>(['queue.count', 'user.count', 'domain.count']);
+const CLUSTER_GAUGES = new Set<MetricId>(['queue.count', 'user.count', 'domain.count']);
 
 /**
  * The gauges' reading across the cluster: each node's latest, added up for

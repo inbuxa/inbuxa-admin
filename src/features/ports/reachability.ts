@@ -10,7 +10,7 @@
  * network; a single server can only say whether a port is listening.
  */
 
-export interface Probe {
+interface Probe {
   port: number;
   address: string;
   ok: boolean;

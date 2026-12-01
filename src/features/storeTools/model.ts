@@ -21,10 +21,10 @@ const oneOf = <T extends string>(v: unknown, values: readonly T[], fallback: T):
 
 // ── Store check (SV-1 to SV-10) ──
 
-export const CHECK_STATUSES = ['running', 'done', 'stopped', 'failed', 'interrupted'] as const;
-export type CheckStatus = (typeof CHECK_STATUSES)[number];
+const CHECK_STATUSES = ['running', 'done', 'stopped', 'failed', 'interrupted'] as const;
+type CheckStatus = (typeof CHECK_STATUSES)[number];
 export type CheckMode = 'quick' | 'full';
-export type CheckProblemKind = 'missing' | 'damaged' | 'unlinked' | 'unreadable';
+type CheckProblemKind = 'missing' | 'damaged' | 'unlinked' | 'unreadable';
 
 export interface CheckProblem {
   kind: CheckProblemKind;
@@ -99,7 +99,7 @@ export const checkProblemCount = (c: StoreCheck) => c.missing + c.damaged + c.un
 
 // ── Store snapshot (SN-1 to SN-10) ──
 
-export type SnapshotStatus = 'running' | 'done' | 'failed';
+type SnapshotStatus = 'running' | 'done' | 'failed';
 
 export interface StoreSnapshot {
   id: string;
@@ -135,7 +135,7 @@ export function snapshotFromServer(item: Record<string, unknown>): StoreSnapshot
 
 // ── Blob store change (BM-1 to BM-10) ──
 
-export const CHANGE_STATUSES = [
+const CHANGE_STATUSES = [
   'pending',
   'copying',
   'copied',
@@ -147,7 +147,7 @@ export const CHANGE_STATUSES = [
 ] as const;
 export type ChangeStatus = (typeof CHANGE_STATUSES)[number];
 /** `different` comes only from a cleanup (OC-4). */
-export type ChangeProblemKind = 'missing' | 'damaged' | 'unreadable' | 'different';
+type ChangeProblemKind = 'missing' | 'damaged' | 'unreadable' | 'different';
 const PROBLEM_KINDS = ['missing', 'damaged', 'unreadable', 'different'] as const;
 
 export interface ChangeProblem {
@@ -160,7 +160,7 @@ export interface ChangeProblem {
 }
 
 /** CA-5: what the copy ahead did, kept when a planned change became the change. */
-export interface CopiedAhead {
+interface CopiedAhead {
   startedAt: string;
   finishedAt: string | null;
   status: ChangeStatus;
@@ -170,8 +170,8 @@ export interface CopiedAhead {
   problems: number;
 }
 
-export const CLEANUP_STATUSES = ['running', 'done', 'incomplete', 'stopped', 'failed', 'interrupted'] as const;
-export type CleanupStatus = (typeof CLEANUP_STATUSES)[number];
+const CLEANUP_STATUSES = ['running', 'done', 'incomplete', 'stopped', 'failed', 'interrupted'] as const;
+type CleanupStatus = (typeof CLEANUP_STATUSES)[number];
 
 /** OC-3 to OC-6: the latest cleanup of a resolved change's old store, or a preview of one. */
 export interface Cleanup {

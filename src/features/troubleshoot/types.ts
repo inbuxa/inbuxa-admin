@@ -68,5 +68,5 @@ export interface MX {
 export type ReportUri = { type: 'mail'; email: string } | { type: 'http'; url: string };
 
 /** The MTA-STS policy and the TLSA record, shown as the server sends them. */
-export type Policy = Record<string, unknown>;
-export type Tlsa = Record<string, unknown>;
+type Policy = Record<string, unknown>;
+type Tlsa = Record<string, unknown>;

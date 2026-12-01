@@ -7,7 +7,7 @@
 import type { Metric } from './types/metrics';
 
 /** Received plus sent: every message the server handled. */
-export const RHYTHM_METRICS = [
+const RHYTHM_METRICS = [
   'queue.message-queued',
   'queue.authenticated-message-queued',
   'queue.dsn-queued',

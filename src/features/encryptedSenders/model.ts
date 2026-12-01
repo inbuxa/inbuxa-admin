@@ -50,7 +50,7 @@ export interface Plan {
   tlsUpdate?: { id: string; patch: Record<string, unknown> };
 }
 
-export function quote(s: string): string {
+function quote(s: string): string {
   return `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 }
 
@@ -123,7 +123,7 @@ export function parseEntry(input: string): Entry | null {
   return { kind: 'address', value: v };
 }
 
-export function ruleFor(e: Entry): Rule {
+function ruleFor(e: Entry): Rule {
   return {
     if: `${e.kind === 'address' ? 'sender' : 'sender_domain'} == ${quote(e.value)}`,
     then: quote(SENDER_TLS),
@@ -139,13 +139,13 @@ function renumber(list: Rule[]): Record<string, Rule> {
 }
 
 /** The TLS rule with exactly these entries, first, and every other row after them. */
-export function withEntries(cur: Current, list: Entry[]): Expr {
+function withEntries(cur: Current, list: Entry[]): Expr {
   const others = rows(cur.tls).filter((r) => !entryOf(r));
   const unique = list.filter((e, i) => list.findIndex((x) => sameEntry(x, e)) === i);
   return { match: renumber([...unique.map(ruleFor), ...others]), else: cur.tls.else };
 }
 
-export const NEW_STRATEGY = {
+const NEW_STRATEGY = {
   name: SENDER_TLS,
   description: 'Encryption required for the senders on the Encrypted senders page',
   startTls: 'require',

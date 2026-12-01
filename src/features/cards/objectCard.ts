@@ -28,7 +28,7 @@ function managed(value: unknown): boolean {
   return (value as { '@type'?: string } | undefined)?.['@type'] === 'Automatic';
 }
 
-export interface MailingListCard {
+interface MailingListCard {
   kind: 'mailingList';
   title: string;
   address?: string;
@@ -38,7 +38,7 @@ export interface MailingListCard {
   aliases: number;
 }
 
-export interface TenantCard {
+interface TenantCard {
   kind: 'tenant';
   title: string;
   initials: string;
@@ -49,7 +49,7 @@ export interface TenantCard {
   createdAt?: string;
 }
 
-export interface RoleCard {
+interface RoleCard {
   kind: 'role';
   title: string;
   granted: number;
@@ -57,7 +57,7 @@ export interface RoleCard {
   includes: number;
 }
 
-export interface OAuthClientCard {
+interface OAuthClientCard {
   kind: 'oauthClient';
   title: string;
   clientId: string;
@@ -67,7 +67,7 @@ export interface OAuthClientCard {
   createdAt?: string;
 }
 
-export interface DomainCard {
+interface DomainCard {
   kind: 'domain';
   title: string;
   description?: string;

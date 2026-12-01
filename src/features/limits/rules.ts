@@ -19,7 +19,7 @@
 
 export type LimitObject = 'x:MtaInboundThrottle' | 'x:MtaOutboundThrottle' | 'x:MtaQueueQuota';
 
-export type Expr = { match: Record<string, { if: string; then: string }>; else: string };
+type Expr = { match: Record<string, { if: string; then: string }>; else: string };
 
 export interface RuleRecord {
   id?: string;

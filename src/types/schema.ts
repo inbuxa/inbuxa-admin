@@ -20,7 +20,7 @@ export interface Schema {
   layouts: Layout[];
 }
 
-export type ObjectType = ObjectTypeSingleton | ObjectTypeObject | ObjectTypeView;
+type ObjectType = ObjectTypeSingleton | ObjectTypeObject | ObjectTypeView;
 
 export interface ObjectTypeSingleton {
   type: 'singleton';
@@ -36,19 +36,19 @@ export interface ObjectTypeObject {
   enterprise?: boolean;
 }
 
-export interface ObjectTypeView {
+interface ObjectTypeView {
   type: 'view';
   objectName: string;
 }
 
-export type ObjectSchema = ObjectSchemaSingle | ObjectSchemaMultiple;
+type ObjectSchema = ObjectSchemaSingle | ObjectSchemaMultiple;
 
-export interface ObjectSchemaSingle {
+interface ObjectSchemaSingle {
   type: 'single';
   schemaName: string;
 }
 
-export interface ObjectSchemaMultiple {
+interface ObjectSchemaMultiple {
   type: 'multiple';
   variants: ObjectVariant[];
 }
@@ -71,7 +71,7 @@ export interface Field {
   enterprise?: boolean;
 }
 
-export type FieldUpdate = 'mutable' | 'immutable' | 'serverSet';
+type FieldUpdate = 'mutable' | 'immutable' | 'serverSet';
 
 export type FieldType =
   | FieldTypeString
@@ -86,7 +86,7 @@ export type FieldType =
   | FieldTypeSet
   | FieldTypeMap;
 
-export interface FieldTypeString {
+interface FieldTypeString {
   type: 'string';
   format: StringFormat;
   minLength?: number;
@@ -94,7 +94,7 @@ export interface FieldTypeString {
   nullable?: boolean;
 }
 
-export interface FieldTypeNumber {
+interface FieldTypeNumber {
   type: 'number';
   format: NumberFormat;
   min?: number;
@@ -102,32 +102,32 @@ export interface FieldTypeNumber {
   nullable?: boolean;
 }
 
-export interface FieldTypeUtcDateTime {
+interface FieldTypeUtcDateTime {
   type: 'utcDateTime';
   nullable?: boolean;
 }
 
-export interface FieldTypeBoolean {
+interface FieldTypeBoolean {
   type: 'boolean';
 }
 
-export interface FieldTypeEnum {
+interface FieldTypeEnum {
   type: 'enum';
   enumName: string;
   nullable?: boolean;
 }
 
-export interface FieldTypeBlobId {
+interface FieldTypeBlobId {
   type: 'blobId';
 }
 
-export interface FieldTypeObjectId {
+interface FieldTypeObjectId {
   type: 'objectId';
   objectName: string;
   nullable?: boolean;
 }
 
-export interface FieldTypeObject {
+interface FieldTypeObject {
   type: 'object';
   objectName: string;
   nullable?: boolean;
@@ -135,21 +135,21 @@ export interface FieldTypeObject {
   expression?: { constants: string[]; variables: string[] };
 }
 
-export interface FieldTypeObjectList {
+interface FieldTypeObjectList {
   type: 'objectList';
   objectName: string;
   minItems?: number;
   maxItems?: number;
 }
 
-export interface FieldTypeSet {
+interface FieldTypeSet {
   type: 'set';
   class: ScalarType;
   minItems?: number;
   maxItems?: number;
 }
 
-export interface FieldTypeMap {
+interface FieldTypeMap {
   type: 'map';
   keyClass: ScalarType;
   valueClass: MapValueType;
@@ -159,45 +159,45 @@ export interface FieldTypeMap {
 
 export type ScalarType = ScalarTypeString | ScalarTypeObjectId | ScalarTypeEnum;
 
-export interface ScalarTypeString {
+interface ScalarTypeString {
   type: 'string';
   format: StringFormat;
   minLength?: number;
   maxLength?: number;
 }
 
-export interface ScalarTypeObjectId {
+interface ScalarTypeObjectId {
   type: 'objectId';
   objectName: string;
 }
 
-export interface ScalarTypeEnum {
+interface ScalarTypeEnum {
   type: 'enum';
   enumName: string;
 }
 
 export type MapValueType = MapValueTypeString | MapValueTypeNumber | MapValueTypeEnum | MapValueTypeObject;
 
-export interface MapValueTypeString {
+interface MapValueTypeString {
   type: 'string';
   format: StringFormat;
   minLength?: number;
   maxLength?: number;
 }
 
-export interface MapValueTypeNumber {
+interface MapValueTypeNumber {
   type: 'number';
   format: NumberFormat;
   min?: number;
   max?: number;
 }
 
-export interface MapValueTypeEnum {
+interface MapValueTypeEnum {
   type: 'enum';
   enumName: string;
 }
 
-export interface MapValueTypeObject {
+interface MapValueTypeObject {
   type: 'object';
   objectName: string;
 }
@@ -245,80 +245,80 @@ export interface Column {
 
 export type MassAction = MassActionSetProperty | MassActionDelete | MassActionSeparator;
 
-export interface MassActionSetProperty {
+interface MassActionSetProperty {
   type: 'setProperty';
   label: string;
   properties: Record<string, unknown>;
 }
 
-export interface MassActionDelete {
+interface MassActionDelete {
   type: 'delete';
   label: string;
 }
 
-export interface MassActionSeparator {
+interface MassActionSeparator {
   type: 'separator';
 }
 
 export type ItemAction =
   ItemActionDelete | ItemActionSetProperty | ItemActionQuery | ItemActionView | ItemActionSeparator;
 
-export interface ItemActionDelete {
+interface ItemActionDelete {
   type: 'delete';
   label: string;
 }
 
-export interface ItemActionSetProperty {
+interface ItemActionSetProperty {
   type: 'setProperty';
   label: string;
   properties: Record<string, unknown>;
 }
 
-export interface ItemActionQuery {
+interface ItemActionQuery {
   type: 'query';
   label: string;
   objectName: string;
   fieldName: string;
 }
 
-export interface ItemActionView {
+interface ItemActionView {
   type: 'view';
   label: string;
   objectName: string;
 }
 
-export interface ItemActionSeparator {
+interface ItemActionSeparator {
   type: 'separator';
 }
 
 export type Filter = FilterText | FilterEnum | FilterInteger | FilterDate | FilterObjectId;
 
-export interface FilterText {
+interface FilterText {
   type: 'text';
   field: string;
   label: string;
 }
 
-export interface FilterEnum {
+interface FilterEnum {
   type: 'enum';
   field: string;
   enumName: string;
   label: string;
 }
 
-export interface FilterInteger {
+interface FilterInteger {
   type: 'integer';
   field: string;
   label: string;
 }
 
-export interface FilterDate {
+interface FilterDate {
   type: 'date';
   field: string;
   label: string;
 }
 
-export interface FilterObjectId {
+interface FilterObjectId {
   type: 'objectId';
   field: string;
   objectName: string;
@@ -352,7 +352,7 @@ export interface Layout {
 
 export type LayoutItem = LayoutItemContainer | LayoutItemLink;
 
-export interface LayoutItemContainer {
+interface LayoutItemContainer {
   container: {
     name: string;
     icon: string;
@@ -360,7 +360,7 @@ export interface LayoutItemContainer {
   };
 }
 
-export interface LayoutItemLink {
+interface LayoutItemLink {
   link: {
     name: string;
     icon: string;
@@ -370,7 +370,7 @@ export interface LayoutItemLink {
 
 export type LayoutSubItem = LayoutSubItemContainer | LayoutSubItemLink;
 
-export interface LayoutSubItemContainer {
+interface LayoutSubItemContainer {
   type: 'container';
   name: string;
   items: LayoutSubItem[];
@@ -378,19 +378,10 @@ export interface LayoutSubItemContainer {
   advanced?: boolean;
 }
 
-export interface LayoutSubItemLink {
+interface LayoutSubItemLink {
   type: 'link';
   name: string;
   viewName: string;
 }
 
-export type {
-  Dashboard,
-  Card,
-  Chart,
-  Series,
-  Aggregate,
-  ChartKind,
-  CardSource,
-  MetricFormat,
-} from '@/features/dashboard/types/schema';
+export type { Dashboard } from '@/features/dashboard/types/schema';

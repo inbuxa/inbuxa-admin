@@ -112,7 +112,7 @@ export function utcNow(now = new Date()): string {
 }
 
 /** A task status that runs it straight away. The server sets `createdAt` itself. */
-export function runNowStatus(now = new Date()) {
+function runNowStatus(now = new Date()) {
   return { '@type': 'Pending', due: utcNow(now) };
 }
 

@@ -21,7 +21,7 @@ import { isValidTarget } from '@/features/troubleshoot/target';
 /** The guided setups the palette can start, each through its own "Guided or manual?". */
 export type LaunchJob = 'sending' | 'limits' | 'directory' | 'certificates';
 
-export type CommandKind =
+type CommandKind =
   { type: 'navigate'; to: string } | { type: 'launch'; job: LaunchJob } | { type: 'theme' } | { type: 'signOut' };
 
 export interface PaletteCommand {

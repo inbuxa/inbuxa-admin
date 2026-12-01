@@ -38,7 +38,7 @@ export interface Finding {
   fix: Fix;
 }
 
-export interface Passed {
+interface Passed {
   key: string;
   scope: 'node' | 'domain';
   owner: string;

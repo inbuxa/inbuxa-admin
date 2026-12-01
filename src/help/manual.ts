@@ -16,7 +16,7 @@
  */
 
 /** The public manual, for the same product: used unless a deployment names its own. */
-export const DEFAULT_MANUAL_URL = 'https://docs.inbuxa.org';
+const DEFAULT_MANUAL_URL = 'https://docs.inbuxa.org';
 
 function manualBase(): string | null {
   // A deployment's own manual, or none: an empty tag turns the links off
@@ -35,7 +35,7 @@ function manualBase(): string | null {
  * is `reference/domain/`. The manual's generator (tools/build-manual.mjs)
  * names its pages and anchors with this same function.
  */
-export function manualPath(id: string): string {
+function manualPath(id: string): string {
   const [object, field] = id.split('.', 2);
   return `reference/${manualPage(object)}/${field ? `#${field.toLowerCase()}` : ''}`;
 }

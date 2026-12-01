@@ -58,7 +58,7 @@ const CATEGORY_NAMES: Record<string, string> = {
   'web-dav': 'WebDAV',
 };
 
-export function categoryOf(event: string): string {
+function categoryOf(event: string): string {
   return event.split('.')[0];
 }
 

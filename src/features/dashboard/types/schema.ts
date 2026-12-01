@@ -44,6 +44,6 @@ export type Series = {
 };
 
 export type Aggregate = 'sum' | 'avg';
-export type ChartKind = 'line' | 'area' | 'bar';
-export type CardSource = 'live' | 'history';
+type ChartKind = 'line' | 'area' | 'bar';
+type CardSource = 'live' | 'history';
 export type MetricFormat = 'number' | 'bytes' | 'duration' | 'percent';

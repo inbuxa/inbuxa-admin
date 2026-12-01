@@ -21,8 +21,8 @@
  * the relay's password is never sent unencrypted.
  */
 
-export const RELAY_ROUTE = 'relay';
-export const RELAY_TLS = 'relay-tls';
+const RELAY_ROUTE = 'relay';
+const RELAY_TLS = 'relay-tls';
 
 export type Expr = { match: Record<string, { if: string; then: string }>; else: string };
 
@@ -49,7 +49,7 @@ export type Mode =
   /** A fallback this guide didn't set up: another route, or an expression. */
   | { kind: 'other'; target: string };
 
-export interface RelayChoice {
+interface RelayChoice {
   host: string;
   port: number;
   implicitTls: boolean;

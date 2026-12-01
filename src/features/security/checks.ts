@@ -17,16 +17,16 @@
 
 export type Severity = 'critical' | 'important' | 'good';
 
-export const SEVERITY_ORDER: Severity[] = ['critical', 'important', 'good'];
+const SEVERITY_ORDER: Severity[] = ['critical', 'important', 'good'];
 
-export interface Change {
+interface Change {
   field: string;
   /** Before and after, in words. */
   from: string;
   to: string;
 }
 
-export type Action =
+type Action =
   | {
       kind: 'fix';
       object: string;
@@ -89,7 +89,7 @@ export interface DomainSnapshot {
 }
 
 /** An external directory, as SS-30 and SS-31 read it. */
-export interface DirectorySnapshot {
+interface DirectorySnapshot {
   id: string;
   name: string;
   /** OpenID Connect: the only kind these checks look at. */
@@ -181,7 +181,7 @@ export function sameExpr(a: Expr | undefined | null, b: Expr | undefined | null)
 }
 
 /** An expression as one readable line. */
-export function exprText(e: Expr | undefined | null): string {
+function exprText(e: Expr | undefined | null): string {
   const n = normalizeExpr(e);
   if (n.rules.length === 0) return n.else || '(empty)';
   return [...n.rules.map((r) => `if ${r.if} then ${r.then}`), `else ${n.else}`].join('; ');
@@ -760,7 +760,7 @@ function checkNumber(id: string): number {
 }
 
 /** Most serious first, then in check order. */
-export function sortItems(items: Item[]): Item[] {
+function sortItems(items: Item[]): Item[] {
   return [...items].sort(
     (a, b) =>
       SEVERITY_ORDER.indexOf(a.severity) - SEVERITY_ORDER.indexOf(b.severity) ||

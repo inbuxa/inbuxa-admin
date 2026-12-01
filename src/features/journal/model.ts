@@ -19,7 +19,7 @@ export interface JournalScope {
   tenants: string[];
 }
 
-export interface ArchiveFailures {
+interface ArchiveFailures {
   count: number;
   lastAt: string | null;
   lastReason: string | null;
