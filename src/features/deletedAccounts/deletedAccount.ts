@@ -13,7 +13,7 @@
 
 import { getAccountId, jmapRequest } from '@/services/jmap/client';
 
-export const INBUXA_CAPABILITY = 'urn:inbuxa:jmap';
+const INBUXA_CAPABILITY = 'urn:inbuxa:jmap';
 const OBJECT = 'inbuxa:DeletedAccount';
 
 export interface DeletedAccount {
@@ -59,7 +59,7 @@ export function fromServer(raw: Record<string, unknown>): DeletedAccount {
 }
 
 /** Soonest to be destroyed first. */
-export function byKeptUntil(a: DeletedAccount, b: DeletedAccount): number {
+function byKeptUntil(a: DeletedAccount, b: DeletedAccount): number {
   return a.keptUntil.localeCompare(b.keptUntil) || a.name.localeCompare(b.name);
 }
 

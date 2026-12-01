@@ -126,7 +126,7 @@ export const RELAY_PRESETS: RelayPreset[] = [
   },
 ];
 
-export function presetById(id: string): RelayPreset {
+function presetById(id: string): RelayPreset {
   return RELAY_PRESETS.find((p) => p.id === id) ?? RELAY_PRESETS[RELAY_PRESETS.length - 1];
 }
 

@@ -92,7 +92,7 @@ function reasonOf(body: unknown): string {
 }
 
 /** The live DMARC policy of a domain: none, quarantine, reject, or null when there's no record. */
-export function dmarcPolicyOf(txt: string[]): string | null {
+function dmarcPolicyOf(txt: string[]): string | null {
   const record = txt
     .map((t) => t.replace(/^"|"$/g, '').replace(/"\s*"/g, ''))
     .find((t) => /^v=DMARC1\b/i.test(t.trim()));

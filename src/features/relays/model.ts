@@ -162,9 +162,9 @@ export type Attention =
   | { kind: 'linkCaWaiting' };
 
 /** A spool this full is worth a line. */
-export const SPOOL_WARN = 0.8;
+const SPOOL_WARN = 0.8;
 /** A certificate this close to expiring is worth a line. */
-export const CERTIFICATE_WARN_DAYS = 14;
+const CERTIFICATE_WARN_DAYS = 14;
 
 /** What the relay said last, over whichever link heard from it most recently. */
 export function latestStatus(relay: Relay): RelayStatus | null {
@@ -289,7 +289,7 @@ export function parseDuration(text: string): number | null {
 }
 
 /** A list in a text box: one item per comma or line, blanks dropped. */
-export function parseList(text: string): string[] {
+function parseList(text: string): string[] {
   return text
     .split(/[\n,]/)
     .map((s) => s.trim())
@@ -441,7 +441,7 @@ export function waiting(message: RelayMessage): { to: string; reply: string }[] 
 // ---- who may dial the link (RL-33) ----
 
 /** The most entries the relay takes in `linkAllowFrom`. */
-export const MAX_ALLOW = 64;
+const MAX_ALLOW = 64;
 
 interface Range {
   v6: boolean;

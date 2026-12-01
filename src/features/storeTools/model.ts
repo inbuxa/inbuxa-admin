@@ -21,7 +21,7 @@ const oneOf = <T extends string>(v: unknown, values: readonly T[], fallback: T):
 
 // ── Store check (SV-1 to SV-10) ──
 
-export const CHECK_STATUSES = ['running', 'done', 'stopped', 'failed', 'interrupted'] as const;
+const CHECK_STATUSES = ['running', 'done', 'stopped', 'failed', 'interrupted'] as const;
 export type CheckStatus = (typeof CHECK_STATUSES)[number];
 export type CheckMode = 'quick' | 'full';
 export type CheckProblemKind = 'missing' | 'damaged' | 'unlinked' | 'unreadable';
@@ -135,7 +135,7 @@ export function snapshotFromServer(item: Record<string, unknown>): StoreSnapshot
 
 // ── Blob store change (BM-1 to BM-10) ──
 
-export const CHANGE_STATUSES = [
+const CHANGE_STATUSES = [
   'pending',
   'copying',
   'copied',
@@ -170,7 +170,7 @@ export interface CopiedAhead {
   problems: number;
 }
 
-export const CLEANUP_STATUSES = ['running', 'done', 'incomplete', 'stopped', 'failed', 'interrupted'] as const;
+const CLEANUP_STATUSES = ['running', 'done', 'incomplete', 'stopped', 'failed', 'interrupted'] as const;
 export type CleanupStatus = (typeof CLEANUP_STATUSES)[number];
 
 /** OC-3 to OC-6: the latest cleanup of a resolved change's old store, or a preview of one. */

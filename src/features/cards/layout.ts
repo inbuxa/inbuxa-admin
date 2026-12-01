@@ -15,7 +15,7 @@ import { PERSON_CARD_PROPERTIES } from '@/features/people/person';
 export type CardKind = 'person' | 'group' | 'mailingList' | 'tenant' | 'role' | 'oauthClient' | 'domain';
 
 /** The lists that can show cards, and what each card is. */
-export const CARD_VIEWS: Record<string, CardKind> = {
+const CARD_VIEWS: Record<string, CardKind> = {
   'x:Account/User': 'person',
   'x:Account/Group': 'group',
   'x:MailingList': 'mailingList',

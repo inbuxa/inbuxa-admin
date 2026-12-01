@@ -51,7 +51,7 @@ export const EMPTY_LOG_FILTER: LogFilterInput = { level: '', component: '', text
 
 export const PAGE_SIZE = 100;
 /** The most entries one export holds. */
-export const EXPORT_MAX = 5000;
+const EXPORT_MAX = 5000;
 const EXPORT_PAGE = 250;
 
 /** A local `datetime-local` value as UTC RFC 3339, whole seconds. */

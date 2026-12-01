@@ -13,7 +13,7 @@
 import { apiFetch } from '@/services/api';
 import { fetchSession, getAccountId, jmapRequest } from '@/services/jmap/client';
 
-export const INBUXA_CAPABILITY = 'urn:inbuxa:jmap';
+const INBUXA_CAPABILITY = 'urn:inbuxa:jmap';
 export const PAGE_SIZE = 50;
 
 export type AuditAction =

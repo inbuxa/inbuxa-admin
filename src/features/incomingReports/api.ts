@@ -14,7 +14,7 @@
 import { getAccountId, jmapRequest } from '@/services/jmap/client';
 
 /** At most this many of each kind are read; the newest ones win. */
-export const REPORT_LIMIT = 500;
+const REPORT_LIMIT = 500;
 
 /** The server sends an objectList as a map keyed by index ("0", "1", …); read it with jmapMapToArray. */
 export type JmapList<T> = T[] | Record<string, T>;

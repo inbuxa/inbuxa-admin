@@ -21,7 +21,7 @@ import type { ZoneRecord } from '@/features/dns/zone';
 
 export type Method = 'dns' | 'tls';
 
-export const TECHNICAL_NAMES = ['mta-sts', 'ua-auto-config', 'autoconfig', 'autodiscover'];
+const TECHNICAL_NAMES = ['mta-sts', 'ua-auto-config', 'autoconfig', 'autodiscover'];
 
 function inZone(name: string, domain: string): boolean {
   return name === domain || name.endsWith(`.${domain}`);

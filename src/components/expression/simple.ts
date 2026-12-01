@@ -157,7 +157,7 @@ function midSentence(label: string): string {
   return /^[A-Z][a-z]/.test(label) ? label[0].toLowerCase() + label.slice(1) : label;
 }
 
-export function describeCondition(text: string, hints: ExpressionHints): string | null {
+function describeCondition(text: string, hints: ExpressionHints): string | null {
   const c = parseCondition(text, hints.variables);
   return c ? `${midSentence(variableLabel(c.variable))} ${operatorLabel(c.op)} ${c.value}` : null;
 }

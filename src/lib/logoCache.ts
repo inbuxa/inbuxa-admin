@@ -37,8 +37,7 @@ export function subscribeToLogo(watch: () => void): () => void {
 }
 
 /** The theme the page shows now, from the `dark` class the console sets. */
-export const currentLogoTheme = (): LogoTheme =>
-  document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+const currentLogoTheme = (): LogoTheme => (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
 
 /** Whether `src` loads as an image; the browser caches it for the `<img>`. */
 function loadsAsImage(src: string): Promise<boolean> {

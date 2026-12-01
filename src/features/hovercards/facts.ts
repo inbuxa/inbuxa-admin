@@ -44,7 +44,7 @@ export interface PersonFacts {
 export type CardFacts = DomainFacts | PersonFacts;
 
 /** The records a domain can't work without, in the order the card lists them. */
-export const CORE_KINDS: RecordKind[] = ['mx', 'spf', 'dkim', 'dmarc'];
+const CORE_KINDS: RecordKind[] = ['mx', 'spf', 'dkim', 'dmarc'];
 
 const TTL_MS = 60_000;
 const cache = new Map<string, { at: number; facts: Promise<CardFacts | null> }>();

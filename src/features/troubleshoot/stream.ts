@@ -8,7 +8,7 @@ import { apiFetch, getApiBaseUrl } from '@/services/api';
 import type { DeliveryStage } from './types';
 
 /** A trace that hasn't completed by then is given up on. */
-export const TRACE_TIMEOUT_MS = 120_000;
+const TRACE_TIMEOUT_MS = 120_000;
 
 export type StreamFailure = { reason: 'lost' } | { reason: 'timeout' } | { reason: 'start'; message: string | null };
 

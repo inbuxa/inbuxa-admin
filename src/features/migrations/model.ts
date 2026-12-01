@@ -206,7 +206,7 @@ export function parseAccounts(input: string): { accounts: string[]; bad: string[
 }
 
 /** The login has to name each account, or every account would open the same mailbox. */
-export function namesAccount(login: string): boolean {
+function namesAccount(login: string): boolean {
   return login.includes('{email}') || login.includes('{local}');
 }
 

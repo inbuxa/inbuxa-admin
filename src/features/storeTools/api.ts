@@ -23,9 +23,9 @@ import {
 
 const CAPABILITY = 'urn:inbuxa:jmap';
 
-export const STORE_CHECK = 'inbuxa:StoreCheck';
-export const STORE_SNAPSHOT = 'inbuxa:StoreSnapshot';
-export const BLOB_STORE_CHANGE = 'inbuxa:BlobStoreChange';
+const STORE_CHECK = 'inbuxa:StoreCheck';
+const STORE_SNAPSHOT = 'inbuxa:StoreSnapshot';
+const BLOB_STORE_CHANGE = 'inbuxa:BlobStoreChange';
 type StoreObject = typeof STORE_CHECK | typeof STORE_SNAPSHOT | typeof BLOB_STORE_CHANGE;
 
 /** The server doesn't have this object (older than 27.1-rc.16 or 2026.11.9.1). */

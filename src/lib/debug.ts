@@ -18,8 +18,8 @@ export function flagOn(value: string | undefined, dev = import.meta.env.DEV): bo
   return dev && !!value && !['0', 'false'].includes(value.toLowerCase());
 }
 
-export const debugJmap = flagOn(import.meta.env.VITE_DEBUG_JMAP);
-export const debugForms = flagOn(import.meta.env.VITE_DEBUG_FORMS);
+const debugJmap = flagOn(import.meta.env.VITE_DEBUG_JMAP);
+const debugForms = flagOn(import.meta.env.VITE_DEBUG_FORMS);
 
 const count = (v: unknown) => (Array.isArray(v) ? v.length : v && typeof v === 'object' ? Object.keys(v).length : 0);
 

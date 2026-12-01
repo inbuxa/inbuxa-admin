@@ -21,8 +21,8 @@
  * the relay's password is never sent unencrypted.
  */
 
-export const RELAY_ROUTE = 'relay';
-export const RELAY_TLS = 'relay-tls';
+const RELAY_ROUTE = 'relay';
+const RELAY_TLS = 'relay-tls';
 
 export type Expr = { match: Record<string, { if: string; then: string }>; else: string };
 
