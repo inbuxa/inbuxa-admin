@@ -21,7 +21,7 @@ const OBJECT = 'inbuxa:ProtocolPolicy';
 /** The phrase that turns legacy protocols off (LP-17). Turning them back on needs none. */
 export const CONFIRM_PHRASE = 'turn off legacy mail';
 
-export type Switch = 'enabled' | 'disabled';
+type Switch = 'enabled' | 'disabled';
 
 /** The protocols with a switch of their own, as the server names them. */
 export const SWITCHED = ['imap', 'pop3', 'manageSieve'] as const;
@@ -237,7 +237,7 @@ export async function updateProtocolPolicy(
 }
 
 /** How a protocol stands under the switch, for the selector (LP-21). */
-export type RowState = 'closes' | 'refused' | 'locked';
+type RowState = 'closes' | 'refused' | 'locked';
 
 export interface ProtocolRow {
   key: string;

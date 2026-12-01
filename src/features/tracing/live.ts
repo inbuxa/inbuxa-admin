@@ -44,7 +44,7 @@ export function liveTracingQuery(keywords: string, filters: KeyFilter[]): string
   return query.toString();
 }
 
-export type LiveFailure = { reason: 'disconnected' } | { reason: 'start'; message: string | null };
+type LiveFailure = { reason: 'disconnected' } | { reason: 'start'; message: string | null };
 
 export interface LiveEvents {
   opened: () => void;

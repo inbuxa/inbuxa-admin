@@ -4,11 +4,6 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-/** A trace: the events of one span, such as an SMTP session, in order. */
-export interface Trace {
-  events: TraceEvent[];
-}
-
 export interface TraceEvent {
   /** The event type, e.g. `smtp.ehlo`; the schema's EventType enum names it for people. */
   event: string;

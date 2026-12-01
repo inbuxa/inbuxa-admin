@@ -13,11 +13,11 @@
 
 export type SourceKind = 'imap' | 'jmap' | 'microsoft' | 'google';
 export type RunKind = 'preview' | 'move' | 'finalPass';
-export type RunResult = 'done' | 'unfinished' | 'failed' | 'stopped' | 'interrupted';
-export type Status = 'idle' | 'running' | 'closed';
+type RunResult = 'done' | 'unfinished' | 'failed' | 'stopped' | 'interrupted';
+type Status = 'idle' | 'running' | 'closed';
 export type Action = RunKind | 'stop' | 'close' | 'passwords';
 
-export interface Source {
+interface Source {
   url: string;
   login: string;
   cleartext: boolean;
@@ -34,7 +34,7 @@ export interface Progress {
   failed: number;
 }
 
-export interface Failure {
+interface Failure {
   email: string;
   step: string;
   detail: string;

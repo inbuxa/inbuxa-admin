@@ -19,14 +19,14 @@ export type Severity = 'critical' | 'important' | 'good';
 
 const SEVERITY_ORDER: Severity[] = ['critical', 'important', 'good'];
 
-export interface Change {
+interface Change {
   field: string;
   /** Before and after, in words. */
   from: string;
   to: string;
 }
 
-export type Action =
+type Action =
   | {
       kind: 'fix';
       object: string;
@@ -89,7 +89,7 @@ export interface DomainSnapshot {
 }
 
 /** An external directory, as SS-30 and SS-31 read it. */
-export interface DirectorySnapshot {
+interface DirectorySnapshot {
   id: string;
   name: string;
   /** OpenID Connect: the only kind these checks look at. */

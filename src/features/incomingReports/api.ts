@@ -19,7 +19,7 @@ const REPORT_LIMIT = 500;
 /** The server sends an objectList as a map keyed by index ("0", "1", …); read it with jmapMapToArray. */
 export type JmapList<T> = T[] | Record<string, T>;
 
-export type DmarcResult = 'pass' | 'fail' | 'unspecified';
+type DmarcResult = 'pass' | 'fail' | 'unspecified';
 export type Disposition = 'none' | 'pass' | 'quarantine' | 'reject' | 'unspecified';
 
 export interface DmarcRecord {

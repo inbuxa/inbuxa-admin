@@ -12,7 +12,7 @@
 import { getAccountId, jmapRequest } from '@/services/jmap/client';
 import { INBUXA_CAPABILITY } from '@/features/hardening/protocolPolicy';
 
-export type ListingState = 'clean' | 'listed' | 'refused' | 'error' | 'off';
+type ListingState = 'clean' | 'listed' | 'refused' | 'error' | 'off';
 
 export interface Listing {
   list: string;

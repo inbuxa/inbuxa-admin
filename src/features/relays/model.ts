@@ -11,9 +11,9 @@
  * page edits its settings in.
  */
 
-export type LinkCa = 'current' | 'both' | 'old';
+type LinkCa = 'current' | 'both' | 'old';
 
-export type LinkState = 'connecting' | 'joining' | 'linked' | 'down' | 'joinFailed';
+type LinkState = 'connecting' | 'joining' | 'linked' | 'down' | 'joinFailed';
 
 /** What a relay last said of itself, over one node's link. */
 export interface RelayStatus {
@@ -107,12 +107,12 @@ export interface Relay {
   updatedAt: string;
 }
 
-export interface EnvelopeAddress {
+interface EnvelopeAddress {
   email: string;
   parameters?: Record<string, string | null> | null;
 }
 
-export interface DeliveryStatus {
+interface DeliveryStatus {
   smtpReply: string;
   delivered: 'queued' | 'yes' | 'no' | 'unknown';
   mx?: string | null;

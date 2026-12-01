@@ -29,7 +29,7 @@ const TYPE_NUMBERS: Record<string, number> = {
 
 export type LiveState = 'live' | 'different' | 'missing' | 'error';
 
-export interface DohRecord {
+interface DohRecord {
   name: string;
   type: number;
   data: string;

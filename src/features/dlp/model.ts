@@ -12,9 +12,9 @@
 
 export type Kind = 'dlp' | 'transport';
 export type Direction = 'outgoing' | 'incoming' | 'any';
-export type Position = 'top' | 'bottom';
+type Position = 'top' | 'bottom';
 
-export interface DetectorMin {
+interface DetectorMin {
   id: string;
   atLeast: number;
 }

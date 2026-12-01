@@ -13,7 +13,7 @@
  */
 
 export type Flavor = 'ad' | 'openldap' | 'freeipa' | 'keycloak' | 'authentik' | 'oidc';
-export type Kind = 'Ldap' | 'Oidc';
+type Kind = 'Ldap' | 'Oidc';
 
 export interface Preset {
   id: Flavor;

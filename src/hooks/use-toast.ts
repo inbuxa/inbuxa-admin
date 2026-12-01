@@ -95,4 +95,4 @@ function toastError(title: string, e: unknown) {
 }
 
 export { useToast, toast, toastError, dismiss as dismissToast, currentToasts };
-export type { ToasterToast, ToastVariant };
+export type { ToastVariant };

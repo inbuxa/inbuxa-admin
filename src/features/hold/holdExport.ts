@@ -16,7 +16,7 @@ import { fetchSession, getAccountId, jmapRequest } from '@/services/jmap/client'
 const CAPABILITY = 'urn:inbuxa:jmap';
 const OBJECT = 'inbuxa:HoldExport';
 
-export type ExportStatus = 'running' | 'ready' | 'failed';
+type ExportStatus = 'running' | 'ready' | 'failed';
 
 export interface HoldExport {
   id: string;

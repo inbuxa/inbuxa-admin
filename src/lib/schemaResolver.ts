@@ -2,6 +2,8 @@
  * SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
  *
  * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
+ *
+ * Modified by Coffey Labs in 2026 for INBUXA.
  */
 
 import type { Schema, ObjectTypeObject, ObjectTypeSingleton, Fields, Form, List } from '@/types/schema';
@@ -39,13 +41,13 @@ export function resolveObject(schema: Schema, viewName: string): ResolvedObject 
   };
 }
 
-export interface ResolvedSingleSchema {
+interface ResolvedSingleSchema {
   type: 'single';
   schemaName: string;
   fields: Fields;
 }
 
-export interface ResolvedMultipleSchema {
+interface ResolvedMultipleSchema {
   type: 'multiple';
   variants: {
     name: string;

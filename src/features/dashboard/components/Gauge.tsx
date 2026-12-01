@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 import { TONE_VAR, type Tone } from '../tones';
 
 /** Where a colored band sits along the dial, as shares of full scale. */
-export interface Band {
+interface Band {
   from: number;
   to: number;
   tone: Tone;

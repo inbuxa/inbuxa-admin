@@ -27,7 +27,7 @@ export interface StorageUse {
   quota: number | null;
 }
 
-export type RecipientState = 'Scheduled' | 'TemporaryFailure' | 'PermanentFailure' | 'Completed';
+type RecipientState = 'Scheduled' | 'TemporaryFailure' | 'PermanentFailure' | 'Completed';
 
 export interface WaitingDomain {
   domain: string;

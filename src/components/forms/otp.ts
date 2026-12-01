@@ -8,7 +8,7 @@
 import * as OTPAuth from 'otpauth';
 import { SECRET_MASK } from '@/lib/jmapUtils';
 
-export interface OtpAuthValue {
+interface OtpAuthValue {
   otpUrl?: string | null;
   otpCode?: string | null;
 }

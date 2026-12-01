@@ -49,7 +49,7 @@ export type Mode =
   /** A fallback this guide didn't set up: another route, or an expression. */
   | { kind: 'other'; target: string };
 
-export interface RelayChoice {
+interface RelayChoice {
   host: string;
   port: number;
   implicitTls: boolean;

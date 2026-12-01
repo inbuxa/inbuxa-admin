@@ -8,7 +8,7 @@
 import type { JmapSetError, ValidationError } from '@/types/jmap';
 import type { Field, Fields, Form, FormField } from '@/types/schema';
 
-export interface WizardField {
+interface WizardField {
   formField: FormField;
   field: Field;
 }

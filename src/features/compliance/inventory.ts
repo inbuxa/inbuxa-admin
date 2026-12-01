@@ -36,7 +36,7 @@ export interface InventoryItem {
   endpoints: string[];
 }
 
-export interface Processor {
+interface Processor {
   host: string;
   receives: string[];
   sources: string[];
