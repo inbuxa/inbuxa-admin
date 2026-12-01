@@ -37,8 +37,11 @@ let stream: EventSource | null = null;
 let subscribeTimer: ReturnType<typeof setTimeout> | undefined;
 let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
 let hiddenTimer: ReturnType<typeof setTimeout> | undefined;
+/** Bumped by every close, so an open() still waiting for its token can tell it was superseded. */
+let generation = 0;
 
 function close() {
+  generation++;
   stream?.close();
   stream = null;
   clearTimeout(reconnectTimer);
@@ -67,6 +70,7 @@ function reconnectLater() {
 /** `reconnect` is a dropped stream reopening: it keeps trying while the server can't be reached. */
 async function open(ids: Set<MetricId>, reconnect = false) {
   close();
+  const gen = generation;
   if (ids.size === 0) {
     useLiveMetricsStore.setState({ status: 'idle', subscribedIds: ids });
     return;
@@ -77,6 +81,7 @@ async function open(ids: Set<MetricId>, reconnect = false) {
   try {
     token = await (await apiFetch('/api/token/metrics')).text();
   } catch (e) {
+    if (gen !== generation) return;
     if (reconnect) {
       // A server restarting answers nothing, or 502, for a while. Try again
       // unless the dashboard was left meanwhile.
@@ -88,6 +93,8 @@ async function open(ids: Set<MetricId>, reconnect = false) {
     useLiveMetricsStore.setState({ status: 'error', error: message });
     return;
   }
+  // The dashboard was left, or another open() started, while the token was on its way.
+  if (gen !== generation) return;
 
   const source = new EventSource(liveMetricsUrl(token, ids));
   stream = source;
