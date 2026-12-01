@@ -7,6 +7,7 @@
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 
+import { developmentToken } from '@/lib/developmentToken';
 import { useAuthStore } from '@/stores/authStore';
 
 /**
@@ -22,7 +23,7 @@ import { useAuthStore } from '@/stores/authStore';
  * every time.
  */
 export function ProtectedRoute({ children }: { children: ReactNode }) {
-  const signedIn = useAuthStore((s) => s.hasSession()) || !!import.meta.env.VITE_ACCESS_TOKEN;
+  const signedIn = useAuthStore((s) => s.hasSession()) || !!developmentToken;
   const { pathname, search } = useLocation();
   if (signedIn) return children;
   return <Navigate to="/login" replace state={{ from: pathname + search }} />;
