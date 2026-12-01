@@ -11,7 +11,7 @@
 # Docker Hub images, pulled through Google's mirror: GitHub's shared runners
 # hit Docker Hub's anonymous pull limit (429), which the mirror is not subject
 # to. Same images, same digests (checked 2026-10-09).
-FROM mirror.gcr.io/library/node:26-alpine AS build
+FROM --platform=$BUILDPLATFORM mirror.gcr.io/library/node:26-alpine AS build
 WORKDIR /build
 # The lockfile alone first, so a commit that changes no dependency reuses this
 # layer instead of resolving the tree again.
