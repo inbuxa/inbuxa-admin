@@ -181,6 +181,33 @@ describe('live metrics stream lifecycle', () => {
     expect(store.getState().status).toBe('idle');
   });
 
+  it('opens no stream when the dashboard is left while the token is on its way', async () => {
+    const store = await load();
+    let answer!: (r: Response) => void;
+    vi.mocked(fetch).mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    store.getState().subscribe(new Set(['a']));
+    await vi.advanceTimersByTimeAsync(200);
+    store.getState().unsubscribe();
+    answer(new Response('tok 1', { status: 200 }));
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(ScriptedSource.all).toHaveLength(0);
+    expect(store.getState().status).toBe('idle');
+  });
+
+  it('leaves one stream when two opens overlap', async () => {
+    const store = await load();
+    let first!: (r: Response) => void;
+    vi.mocked(fetch).mockReturnValueOnce(new Promise((resolve) => (first = resolve)));
+    store.getState().subscribe(new Set(['a']));
+    await vi.advanceTimersByTimeAsync(200);
+    store.getState().subscribe(new Set(['b']));
+    await vi.advanceTimersByTimeAsync(200);
+    first(new Response('tok 1', { status: 200 }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(ScriptedSource.all).toHaveLength(1);
+    expect(latest().url).toMatch(/metrics=b$/);
+  });
+
   it('stops with the reason when it cannot get a token', async () => {
     const store = await load();
     vi.mocked(fetch).mockRejectedValue(new Error('offline'));
