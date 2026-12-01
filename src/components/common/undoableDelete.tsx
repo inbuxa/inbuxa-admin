@@ -32,6 +32,8 @@ async function commit(objectName: string, ids: string[]): Promise<DeleteResult> 
   const accountId = getAccountId(objectName);
   const batchSize = Math.max(1, useAuthStore.getState().maxObjectsInSet || ids.length);
   const destroyed: string[] = [];
+  // Looked up for every id: a Set keeps a delete of tens of thousands linear.
+  const gone = new Set<string>();
   const errors: Record<string, JmapSetError> = {};
   for (let i = 0; i < ids.length; i += batchSize) {
     const batch = ids.slice(i, i + batchSize);
@@ -44,10 +46,13 @@ async function commit(objectName: string, ids: string[]): Promise<DeleteResult> 
       continue;
     }
     const resp = entry[1] as unknown as JmapSetResponse;
-    destroyed.push(...(resp.destroyed ?? []));
+    for (const id of resp.destroyed ?? []) {
+      destroyed.push(id);
+      gone.add(id);
+    }
     Object.assign(errors, resp.notDestroyed ?? {});
     for (const id of batch) {
-      if (!destroyed.includes(id) && !errors[id]) {
+      if (!gone.has(id) && !errors[id]) {
         errors[id] = {
           type: 'notConfirmed',
           description: i18n.t(

@@ -73,9 +73,14 @@ export function scheduleDelete(
 ): Scheduled {
   let resolve!: (r: DeleteResult | null) => void;
   const settled = new Promise<DeleteResult | null>((r) => (resolve = r));
-  change(objectName, (pending) => [...pending, ...ids.filter((id) => !pending.includes(id))]);
+  // Sets, not includes(): a select-all delete can hold tens of thousands of ids.
+  change(objectName, (pending) => {
+    const already = new Set(pending);
+    return [...pending, ...ids.filter((id) => !already.has(id))];
+  });
 
-  const release = () => change(objectName, (pending) => pending.filter((id) => !ids.includes(id)));
+  const drop = new Set(ids);
+  const release = () => change(objectName, (pending) => pending.filter((id) => !drop.has(id)));
 
   const entry: Held = {
     objectName,
