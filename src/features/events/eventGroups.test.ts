@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { categoryName, groupEvents } from './eventGroups';
+import { categoryName, groupEvents, NEVER_SENT_EVENTS } from './eventGroups';
 
 const variants = [
   { name: 'auth.failed', label: 'Authentication failed', explanation: 'A wrong password.' },
@@ -28,5 +28,21 @@ describe('event groups', () => {
       'auth.failed',
     ]);
     expect(groupEvents(variants, 'sign-in').flatMap((g) => g.events)).toHaveLength(2);
+  });
+
+  // inbuxa: the server sends HTTP bodies nowhere (they carry passwords and
+  // tokens), so they aren't offered
+  it('leave out events the server never sends', () => {
+    const all = [
+      ...variants,
+      { name: 'http.request-body', label: 'HTTP request body' },
+      { name: 'http.response-body', label: 'HTTP response body' },
+      { name: 'http.request-url', label: 'HTTP request URL' },
+    ];
+    const names = (search?: string) => groupEvents(all, search).flatMap((g) => g.events.map((e) => e.name));
+    expect(names()).toContain('http.request-url');
+    for (const search of [undefined, 'body', 'http']) {
+      expect(names(search).filter((n) => NEVER_SENT_EVENTS.has(n))).toEqual([]);
+    }
   });
 });
