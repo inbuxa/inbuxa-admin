@@ -375,5 +375,3 @@ function Finished({ values, label, copied, onCopy }: FinishedProps) {
     </div>
   );
 }
-
-export default BootstrapWizard;

@@ -2448,5 +2448,3 @@ function MapValueWidget({ valueClass, value, onChange, readOnly, schema }: MapVa
     }
   }
 }
-
-export default FieldWidget;
