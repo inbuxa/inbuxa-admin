@@ -1243,8 +1243,6 @@ function isOtpAuthValid(data: unknown): boolean {
   return true;
 }
 
-export default DynamicForm;
-
 /** inbuxa: the form's fields, folded under a label when the page's intro does the everyday work. */
 function FoldedSections({ label, children }: { label?: string; children: ReactNode }) {
   if (!label) return <>{children}</>;

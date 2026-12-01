@@ -10,8 +10,6 @@
  * or chart takes the link of its first metric that has one.
  */
 
-import { usePermissions } from '@/hooks/usePermissions';
-
 export interface DashLink {
   /** A view name from the server's layout, e.g. x:QueuedMessage. */
   viewName: string;
@@ -62,11 +60,4 @@ export function hrefFor(link: DashLink): string {
   for (const [k, v] of Object.entries(link.filters ?? {})) q.set(`f.${k}`, v);
   const qs = q.toString();
   return `/${link.section}/${link.viewName}${qs ? `?${qs}` : ''}`;
-}
-
-/** The page a set of metrics leads to, if the viewer may open it. */
-export function useDashLink(metrics: string[]): DashLink | null {
-  const { canViewObject } = usePermissions();
-  const link = linkForMetrics(metrics);
-  return link && canViewObject(link.viewName) ? link : null;
 }

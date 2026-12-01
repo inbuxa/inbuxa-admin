@@ -59,24 +59,19 @@ async function lookup(name: string, type: string, signal?: AbortSignal): Promise
   return answer.filter((a) => want === undefined || a.type === want).map((a) => a.data);
 }
 
-/**
- * Check a batch of records. Records sharing a name and type are looked up
- * once. A record is `live` when its exact value is published, `different`
- * when that name has other values of the type (another provider's SPF, say),
- * and `missing` when there is nothing.
- */
-export async function checkRecords(records: ZoneRecord[], signal?: AbortSignal): Promise<Map<ZoneRecord, LiveState>> {
-  const detailed = await checkRecordValues(records, signal);
-  return new Map([...detailed].map(([r, v]) => [r, v.state]));
-}
-
 /** A record's state, with what that name and type has published instead (normalized), for a caller that judges it. */
 export interface LiveResult {
   state: LiveState;
   found: string[];
 }
 
-/** checkRecords, keeping the values found, so a `different` record can be told apart from a broken one (#236). */
+/**
+ * Check a batch of records. Records sharing a name and type are looked up
+ * once. A record is `live` when its exact value is published, `different`
+ * when that name has other values of the type (another provider's SPF, say),
+ * and `missing` when there is nothing. The values found are kept, so a
+ * `different` record can be told apart from a broken one (#236).
+ */
 export async function checkRecordValues(
   records: ZoneRecord[],
   signal?: AbortSignal,
