@@ -48,13 +48,14 @@ npm run typecheck && npx eslint src/ && npx vitest run
 npm run build
 ```
 
-## Upstream
+## Where it came from
 
-INBUXA Admin was forked from upstream at v1.0.11 and no longer takes upstream's
-changes. Later upstream releases include code under a proprietary license, so
-nothing after v1.0.11 is merged or copied in. The console has diverged too far
-to take anything from upstream, so its releases aren't followed either: new
-features are this fork's own.
+inbuxa Admin began as a branch of Stalwart's AGPL web interface at v1.0.11,
+and has been developed independently since. Nothing after v1.0.11 is merged
+or copied in, because later releases include code under a proprietary
+license, and those releases aren't followed either: new features are the
+console's own. The full record is on the
+[provenance page](https://docs.inbuxa.org/provenance/).
 
 ## Versions
 
