@@ -105,7 +105,7 @@ export function StoreSnapshotsPage() {
           <li>
             {t(
               'storeSnapshot.about.stores',
-              'It needs RocksDB as the data store, with blobs in it or in a filesystem blob store. With PostgreSQL, MySQL or FoundationDB, use the database’s own backup.',
+              'It needs RocksDB as the data store, with blobs in it or in a filesystem blob store. With PostgreSQL or MySQL, use the database’s own backup.',
             )}
           </li>
           <li>

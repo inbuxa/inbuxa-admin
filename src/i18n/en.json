@@ -3028,7 +3028,7 @@
     "aboutTitle": "What a snapshot holds",
     "about": {
       "where": "It goes under snapshots/ in the RocksDB directory, named for when it was taken, with snapshots/latest pointing at the newest. Point your backup tool there, and leave snapshots/ out of any copy of the store itself.",
-      "stores": "It needs RocksDB as the data store, with blobs in it or in a filesystem blob store. With PostgreSQL, MySQL or FoundationDB, use the database’s own backup.",
+      "stores": "It needs RocksDB as the data store, with blobs in it or in a filesystem blob store. With PostgreSQL or MySQL, use the database’s own backup.",
       "left": "Not in it: a search index kept outside the store (reindex after a restore) and the in-memory store.",
       "restore": "To restore, stop the server, move the store’s files aside (keep snapshots/), copy the snapshot’s data/ (and blobs/) in, and start it. The steps are also in each snapshot’s snapshot.json."
     },
