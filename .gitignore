@@ -13,6 +13,7 @@ scripts/
 # in a commit.
 .*
 !.gitignore
+!.dockerignore
 !.prettierrc
 !.env.development
 !.gitea/

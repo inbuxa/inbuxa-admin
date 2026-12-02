@@ -58,6 +58,13 @@ const CATEGORY_NAMES: Record<string, string> = {
   'web-dav': 'WebDAV',
 };
 
+/**
+ * inbuxa: events the server never sends to a log, webhook or any other
+ * output, whatever asks for them: they would carry passwords and tokens.
+ * The picker leaves them out.
+ */
+export const NEVER_SENT_EVENTS: ReadonlySet<string> = new Set(['http.request-body', 'http.response-body']);
+
 function categoryOf(event: string): string {
   return event.split('.')[0];
 }
@@ -72,11 +79,15 @@ export interface EventGroup {
   events: EnumVariant[];
 }
 
-/** Events grouped by category, groups in a readable order, optionally filtered by a search. */
+/**
+ * Events grouped by category, groups in a readable order, optionally filtered
+ * by a search. Events that are never sent are left out.
+ */
 export function groupEvents(variants: EnumVariant[], search = ''): EventGroup[] {
   const q = search.trim().toLowerCase();
   const groups = new Map<string, EnumVariant[]>();
   for (const v of variants) {
+    if (NEVER_SENT_EVENTS.has(v.name)) continue;
     if (
       q &&
       !v.name.toLowerCase().includes(q) &&

@@ -1115,7 +1115,9 @@
     "common": "Common picks",
     "search": "Search events, e.g. bounce, ban, certificate",
     "chosen": "{{count}} chosen",
-    "none": "No events match."
+    "none": "No events match.",
+    "neverSent": "{{events}}: never sent to any output, because they would carry passwords and tokens.",
+    "removeNeverSent": "Remove"
   },
   "webhookTest": {
     "title": "Send a test event",

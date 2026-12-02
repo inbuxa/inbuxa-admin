@@ -18,7 +18,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import type { EnumVariant } from '@/types/schema';
 import { cn } from '@/lib/utils';
-import { COMMON_PICKS, groupEvents } from './eventGroups';
+import { COMMON_PICKS, NEVER_SENT_EVENTS, groupEvents } from './eventGroups';
 
 export function EventPicker({
   variants,
@@ -37,6 +37,8 @@ export function EventPicker({
   const chosen = useMemo(() => new Set(items), [items]);
   const known = useMemo(() => new Set(variants.map((v) => v.name)), [variants]);
   const groups = useMemo(() => groupEvents(variants, search), [variants, search]);
+  // Chosen before the server stopped sending them: said so, and removable
+  const neverSent = items.filter((n) => NEVER_SENT_EVENTS.has(n));
 
   const set = (names: string[], on: boolean) => {
     const next = new Set(chosen);
@@ -75,6 +77,26 @@ export function EventPicker({
           })}
         </div>
       </div>
+
+      {neverSent.length > 0 && (
+        <div
+          role="note"
+          className="flex items-start gap-2 rounded-md border border-dashed p-2 text-xs text-muted-foreground"
+        >
+          <span className="flex-1">
+            {t(
+              'eventPicker.neverSent',
+              '{{events}}: never sent to any output, because they would carry passwords and tokens.',
+              { events: neverSent.join(', ') },
+            )}
+          </span>
+          {!readOnly && (
+            <button type="button" className="shrink-0 underline" onClick={() => set(neverSent, false)}>
+              {t('eventPicker.removeNeverSent', 'Remove')}
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="flex items-center gap-2">
         <Search className="h-4 w-4 text-muted-foreground" />

@@ -1,0 +1,15 @@
+# What `COPY . .` leaves out of the image build. The image builds from the
+# commit's files: never a local dist/ or node_modules (glibc binaries over
+# the alpine ones npm ci installed), and never a developer's .env.local or
+# other *.local settings, which `vite build` would read and could put into
+# the public bundle.
+**/node_modules
+dist
+*.tsbuildinfo
+.git
+.env*
+!.env.development
+*.local
+*.log
+.ignore
+scripts

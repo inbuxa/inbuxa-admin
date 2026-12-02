@@ -29,6 +29,7 @@ import { loadAccountTheme, setAccountSettingsTarget } from '@/lib/accountSetting
 import { rememberLastVisited } from '@/lib/lastVisited';
 import { visibleLayouts } from '@/lib/layout';
 import { fitsSectionNav } from '@/lib/navTree';
+import { developmentToken } from '@/lib/developmentToken';
 import { cn } from '@/lib/utils';
 import { getApiBaseUrl } from '@/services/api';
 import { fetchAccountInfo, fetchSchema, fetchSession } from '@/services/jmap/client';
@@ -43,16 +44,11 @@ const BootstrapWizard = lazy(() =>
   import('@/components/bootstrap/BootstrapWizard').then((m) => ({ default: m.BootstrapWizard })),
 );
 
-/**
- * A development build may carry an access token, and a refresh token so it
- * renews itself like a real sign-in instead of dying with the access token.
- */
+/** A development build may sign in with a token from its .env (lib/developmentToken.ts). */
 function useDevelopmentToken(accessToken: string | null) {
   useEffect(() => {
-    const token = import.meta.env.VITE_ACCESS_TOKEN;
-    if (!token || accessToken) return;
-    const refresh = (import.meta.env.VITE_REFRESH_TOKEN as string | undefined) ?? '';
-    const expiresIn = Number(import.meta.env.VITE_ACCESS_TOKEN_EXPIRES_IN ?? 86400);
+    if (!developmentToken || accessToken) return;
+    const { accessToken: token, refreshToken: refresh, expiresIn } = developmentToken;
     useAuthStore.getState().setTokens(token, refresh, expiresIn, refresh ? `${getApiBaseUrl()}/auth/token` : '');
   }, [accessToken]);
 }
