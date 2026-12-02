@@ -14,6 +14,40 @@ https://git.coffeylabs.org/inbuxa/inbuxa-admin/releases.
 Every version PR adds that version's entry here. CI refuses a version this
 file has no entry for (`tools/changelog-check.sh`).
 
+## [27.1-rc.27] - 2026-12-02
+
+Pairs with inbuxa-server 27.1-rc.53. Fixes from the 27.1 freeze review.
+
+### Fixed
+- Live tracing: each reconnect fetches a new token, so tracing keeps
+  reconnecting after its first minute. (#278)
+- Live dashboard: keeps reconnecting while fetching a token fails, and
+  doesn't open a stream after you've left the dashboard. (#280, #290)
+- Deletes still held for Undo are sent before signing out, instead of
+  being refused after it. (#282)
+- Undo, and sending a select-all delete of thousands of items, no longer
+  freeze the tab. (#291)
+- Lists: a reply that arrives after a newer fetch started is dropped, so a
+  list no longer shows rows from an earlier sort, filter or page. (#284)
+- Fields that hold a script or other stored content say so, with Try
+  again, when it fails to load. Before, they showed as empty, and saving
+  replaced the content with what was typed. (#286)
+- Relays: an upload refused for its size shows the proxy body-size hint
+  again. Hold exports and migration CSVs say when a file has expired or is
+  someone else's to download. (#276)
+- Events: the HTTP body events, which the server never sends, are no
+  longer offered. (#299)
+- Store snapshots: the note on which stores a snapshot works with no
+  longer names FoundationDB, which inbuxa-server 27.1-rc.53 removed. (#298)
+
+### Changed
+- Sign-in reads the development token only in development builds. (#299)
+- Image: the build stage runs once, on the build platform; local
+  settings, node_modules and dist stay out of the build context; the
+  release job pins the binfmt image it runs. (#294, #299)
+- Unused exports, types and components removed, and one shared helper
+  for error messages and failure toasts. (#274, #292, #296)
+
 ## [27.1-rc.26] - 2026-11-28
 
 Pairs with inbuxa-server 27.1-rc.51. One help-text change.
