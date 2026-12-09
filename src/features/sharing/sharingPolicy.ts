@@ -80,3 +80,20 @@ export async function setSharingSwitch(id: string, key: SharingKey, value: Switc
 export function effectiveSwitch(server: SharingPolicy, tenant: SharingPolicy | undefined, key: SharingKey): Switch {
   return server[key] === 'disabled' || tenant?.[key] === 'disabled' ? 'disabled' : 'enabled';
 }
+
+/**
+ * Whether people may look up any account on the server (`x:Sharing`
+ * `allowDirectoryQueries`). Off, they can only share with someone they're
+ * already connected to, so mail sharing being on doesn't by itself let them
+ * start a share. `null` when it can't be read.
+ */
+export async function fetchDirectoryQueries(signal?: AbortSignal): Promise<boolean | null> {
+  const responses = await jmapRequest(
+    [['x:Sharing/get', { accountId: getAccountId('x:Sharing'), ids: ['singleton'], properties: ['allowDirectoryQueries'] }, '0']],
+    signal,
+  );
+  const [name, result] = responses[0] ?? [];
+  if (name !== 'x:Sharing/get') return null;
+  const value = (result as { list?: Record<string, unknown>[] }).list?.[0]?.allowDirectoryQueries;
+  return typeof value === 'boolean' ? value : null;
+}

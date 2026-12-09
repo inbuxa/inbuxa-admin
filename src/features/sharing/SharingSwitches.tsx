@@ -22,6 +22,7 @@ import { useAccountStore } from '@/stores/accountStore';
 import { toastError } from '@/hooks/use-toast';
 import {
   effectiveSwitch,
+  fetchDirectoryQueries,
   fetchSharingPolicies,
   SERVER,
   setSharingSwitch,
@@ -35,8 +36,10 @@ export function SharingSwitches({ tenantId }: { tenantId?: string }) {
   const canGet = useAccountStore((s) => s.hasObjectPermission('sysDomain', 'Get'));
   const canUpdateTenant = useAccountStore((s) => s.hasObjectPermission('sysDomain', 'Update'));
   const canUpdateServer = useAccountStore((s) => s.hasPermission('sysSharingUpdate'));
+  const canReadSharing = useAccountStore((s) => s.hasObjectPermission('sysSharing', 'Get'));
   const [policies, setPolicies] = useState<{ server: SharingPolicy; tenant?: SharingPolicy } | null>(null);
   const [busy, setBusy] = useState<SharingKey | null>(null);
+  const [directoryQueries, setDirectoryQueries] = useState<boolean | null>(null);
 
   const load = useCallback(
     (signal?: AbortSignal) =>
@@ -57,6 +60,21 @@ export function SharingSwitches({ tenantId }: { tenantId?: string }) {
     void load(controller.signal);
     return () => controller.abort();
   }, [canGet, load]);
+
+  // Mail sharing on with directory queries off still leaves nobody to pick
+  // for a first share: say so beside the switch (forum t/471).
+  useEffect(() => {
+    if (!canReadSharing) return;
+    const controller = new AbortController();
+    fetchDirectoryQueries(controller.signal)
+      .then((v) => {
+        if (!controller.signal.aborted) setDirectoryQueries(v);
+      })
+      .catch(() => {
+        // Only a hint: leave it out if the setting can't be read.
+      });
+    return () => controller.abort();
+  }, [canReadSharing]);
 
   if (!policies || (tenantId && !policies.tenant)) return null;
   const canUpdate = tenantId ? canUpdateTenant : canUpdateServer;
@@ -117,6 +135,14 @@ export function SharingSwitches({ tenantId }: { tenantId?: string }) {
               <span className="block text-muted-foreground">
                 {locked ? t('sharingPolicy.serverOff', 'Off for the whole server.') : hint}
               </span>
+              {key === 'mailSharing' && on && directoryQueries === false && (
+                <span className="block text-muted-foreground">
+                  {t(
+                    'sharingPolicy.directoryQueriesOff',
+                    'Allow Directory Queries is off, so people can only share with someone they’re already connected to, such as their groups and people who shared with them. To let them pick anyone on the server, turn it on in Settings › Sharing.',
+                  )}
+                </span>
+              )}
             </span>
             <Switch
               checked={on}
