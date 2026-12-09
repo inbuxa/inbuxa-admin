@@ -2050,7 +2050,8 @@
     "title": "Who may share",
     "tenantScope": "For everyone in this organization. It can be stricter than the server, never looser.",
     "serverScope": "For everyone on this server. Each organization can be stricter on its own page.",
-    "serverOff": "Off for the whole server."
+    "serverOff": "Off for the whole server.",
+    "directoryQueriesOff": "Allow Directory Queries is off, so people can only share with someone they’re already connected to, such as their groups and people who shared with them. To let them pick anyone on the server, turn it on in Settings › Sharing."
   },
   "deliv": {
     "stillChecking": "Still checking",
