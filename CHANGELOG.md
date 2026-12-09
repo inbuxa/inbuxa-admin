@@ -14,6 +14,20 @@ https://git.coffeylabs.org/inbuxa/inbuxa-admin/releases.
 Every version PR adds that version's entry here. CI refuses a version this
 file has no entry for (`tools/changelog-check.sh`).
 
+## [27.1-rc.28] - 2026-12-09
+
+Pairs with inbuxa-server 27.1-rc.62.
+
+### Added
+- Sharing: when Allow Directory Queries is off, the mail-sharing switch
+  says that people can only share with someone they're already connected
+  to, such as their groups and people who shared with them, and where to
+  turn the setting on. Before, the list of people to share with was just
+  empty. (#303)
+
+### Changed
+- README: the provenance wording says where the code came from. (#301)
+
 ## [27.1-rc.27] - 2026-12-02
 
 Pairs with inbuxa-server 27.1-rc.53. Fixes from the 27.1 freeze review.
