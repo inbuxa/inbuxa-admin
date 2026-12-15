@@ -14,6 +14,18 @@ https://git.coffeylabs.org/inbuxa/inbuxa-admin/releases.
 Every version PR adds that version's entry here. CI refuses a version this
 file has no entry for (`tools/changelog-check.sh`).
 
+## [27.1-rc.29] - 2026-12-15
+
+Pairs with inbuxa-server 27.1-rc.65.
+
+### Changed
+- The console's source document moved from `/.well-known/source` to
+  `/.well-known/source-offer`, the name the IANA expert reviewing the
+  registration asked for. The old address answers 308 to the new one
+  until 27.7. (#307)
+- The repository's Sponsor button links inbuxa's LFX Crowdfunding
+  initiative. (#305, #306)
+
 ## [27.1-rc.28] - 2026-12-09
 
 Pairs with inbuxa-server 27.1-rc.62.
