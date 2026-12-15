@@ -18,7 +18,7 @@ WORKDIR /build
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-# The commit being built, for /.well-known/source. The release workflow passes
+# The commit being built, for /.well-known/source-offer. The release workflow passes
 # it; a build without it writes no source document.
 ARG INBUXA_REVISION=""
 ENV INBUXA_REVISION=${INBUXA_REVISION}
