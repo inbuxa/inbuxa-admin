@@ -6,7 +6,7 @@ import { REPOSITORY, sourceDocument } from './well-known-source'
 
 const COMMIT = '808e6e4c2a1d5e8b7f6a9c0d1e2f3a4b5c6d7e8f'
 
-describe('.well-known/source', () => {
+describe('.well-known/source-offer', () => {
   it('names the repository and the commit', () => {
     const doc = JSON.parse(sourceDocument('27.1-rc.2', COMMIT)!)
     expect(doc).toEqual({
