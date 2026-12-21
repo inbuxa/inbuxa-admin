@@ -14,6 +14,17 @@ https://git.coffeylabs.org/inbuxa/inbuxa-admin/releases.
 Every version PR adds that version's entry here. CI refuses a version this
 file has no entry for (`tools/changelog-check.sh`).
 
+## [27.1-rc.30] - 2026-12-21
+
+Pairs with inbuxa-server 27.1-rc.67.
+
+### Security
+- The image takes Alpine's current packages when it's built. The nginx
+  base image it builds on still carried curl and libcurl 8.17.0, OpenSSL
+  3.5.6, brotli 1.2.0 and libxslt 1.1.43-r3, which scanners report with
+  critical findings; this image has 8.23.0, 3.5.10, 1.2.1 and 1.1.43-r4.
+  (#309)
+
 ## [27.1-rc.29] - 2026-12-15
 
 Pairs with inbuxa-server 27.1-rc.65.
