@@ -27,6 +27,12 @@ ENV INBUXA_REVISION=${INBUXA_REVISION}
 RUN npm run build
 
 FROM mirror.gcr.io/nginxinc/nginx-unprivileged:1.29-alpine
+# The base image is rebuilt only when nginx is, so its Alpine packages fall
+# behind Alpine's security fixes in between (OpenSSL, curl, brotli and libxslt
+# on 2026-12-21). Take Alpine's current packages at build time. The base runs
+# as 101 and apk needs root; USER 101 below puts it back.
+USER root
+RUN apk upgrade --no-cache
 # Unprivileged nginx, which runs as uid 101 and cannot bind 80. 8080 is the
 # port it listens on and the one to publish.
 #
