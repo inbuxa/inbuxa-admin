@@ -14,6 +14,25 @@ https://git.coffeylabs.org/inbuxa/inbuxa-admin/releases.
 Every version PR adds that version's entry here. CI refuses a version this
 file has no entry for (`tools/changelog-check.sh`).
 
+## [27.1-rc.31] - 2026-12-22
+
+Pairs with inbuxa-server 27.1-rc.71.
+
+### Changed
+- Scheduled reports: the note under **Who reports come from** says that
+  reports from a domain without a DKIM key go out unsigned, as the server
+  now sends them. (#312)
+
+### Fixed
+- Deliverability no longer says mail from a domain doesn't pass DMARC when
+  it had nothing to judge. With no DKIM key and no public sending address,
+  as behind a mail gateway, the check is listed as not checked, with why.
+  When an SPF or DKIM lookup failed for now and could still settle it, it's
+  "Couldn't check". The domain's hover card follows. (#311)
+- Deliverability: when nodes get different answers for a domain, the worst
+  one is shown. A node that couldn't check could hide another's failure.
+  (#312)
+
 ## [27.1-rc.30] - 2026-12-21
 
 Pairs with inbuxa-server 27.1-rc.67.

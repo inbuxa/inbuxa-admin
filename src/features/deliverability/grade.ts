@@ -257,13 +257,43 @@ function gradeDomain(t: T, lists: ListInfo[], node: string, d: DomainReport, out
     });
   }
 
-  // DL-9: aligned through DKIM (the domain signs as itself) or SPF
+  // DL-9: aligned through DKIM (the domain signs as itself) or SPF. A
+  // failure needs an answer that says so: with nothing to go on it isn't
+  // judged, and while a lookup that failed could still be the one that
+  // vouches, it's unknown.
   if (d.dmarc) {
     const key = `DL-9|${owner}`;
     const dkimAligned = d.dkim.some((k) => k.state === 'matches');
     const spfAligned = d.spf.length > 0 && d.spf.every((s) => s.result === 'pass');
+    const dkimOpen = d.dkim.some((k) => k.state === 'error');
+    const spfOpen = d.spf.length > 0 && d.spf.every((s) => s.result === 'pass' || s.result === 'tempError');
     if (dkimAligned || spfAligned) {
       out.passed.push({ key, scope: 'domain', owner, title: t('deliv.dmarcOk', 'DMARC aligns') });
+    } else if (d.dkim.length === 0 && d.spf.length === 0) {
+      out.passed.push({
+        key,
+        scope: 'domain',
+        owner,
+        title: t('deliv.dmarc', 'DMARC'),
+        notChecked: t(
+          'deliv.dmarcNothing',
+          'can’t tell whether mail passes: inbuxa doesn’t sign for this domain and has no public sending address',
+        ),
+      });
+    } else if (dkimOpen || spfOpen) {
+      out.findings.push({
+        key,
+        rule: 'DL-9',
+        grade: 'unknown',
+        scope: 'domain',
+        owner,
+        title: t('deliv.dmarcUnknown', "Couldn't check whether mail from {{domain}} passes DMARC", { domain: owner }),
+        why: t(
+          'deliv.dmarcUnknownWhy',
+          'It depends on an SPF or DKIM lookup that failed for now; it’s tried again at the next check.',
+        ),
+        fix: toDomain,
+      });
     } else {
       out.findings.push({
         key,
@@ -393,12 +423,17 @@ export function grade(reports: Report[], lists: ListInfo[], t: T): Graded {
     }
     for (const d of r.domains) gradeDomain(t, lists, r.hostname, d, out);
   }
-  // A domain finding that every node shares (no address in it) once
+  // A domain finding that every node shares (no address in it) once: the
+  // worst, when they differ
+  out.findings.sort((a, b) => ORDER[a.grade] - ORDER[b.grade]);
   const seen = new Set<string>();
   out.findings = out.findings.filter((f) => (seen.has(f.key) ? false : (seen.add(f.key), true)));
+  // What one node had nothing to check with, another may have answered
+  const answered = new Set([...seen, ...out.passed.filter((p) => !p.notChecked).map((p) => p.key)]);
   const passedSeen = new Set<string>();
-  out.passed = out.passed.filter((p) => (passedSeen.has(p.key) ? false : (passedSeen.add(p.key), true)));
-  out.findings.sort((a, b) => ORDER[a.grade] - ORDER[b.grade]);
+  out.passed = out.passed.filter((p) =>
+    passedSeen.has(p.key) || (p.notChecked && answered.has(p.key)) ? false : (passedSeen.add(p.key), true),
+  );
   return out;
 }
 

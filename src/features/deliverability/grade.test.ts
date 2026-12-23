@@ -133,6 +133,60 @@ describe('grade', () => {
     expect(rules([report([], [domain({ dmarc: null, dkim: [], spf: [] })])])).toEqual([]);
   });
 
+  it('doesn’t judge DMARC with neither a key nor a sending address', () => {
+    const graded = grade([report([], [domain({ dkim: [], spf: [] })])], LISTS, t);
+    expect(graded.findings).toEqual([]);
+    const dmarc = graded.passed.filter((p) => p.key.startsWith('DL-9'));
+    expect(dmarc).toHaveLength(1);
+    expect(dmarc[0].notChecked).toContain('no public sending address');
+  });
+
+  it('leaves DMARC unknown while a failed lookup could still settle it', () => {
+    const spfTemp = [{ ip: '192.0.2.10', result: 'tempError' }];
+    const spfFail = [{ ip: '192.0.2.10', result: 'fail' }];
+    const dmarc = (over: Partial<DomainReport>) =>
+      rules([report([], [domain(over)])]).filter((r) => r.startsWith('DL-9'));
+    expect(dmarc({ dkim: [], spf: spfTemp })).toEqual(['DL-9:unknown']);
+    expect(dmarc({ dkim: [{ selector: 'rsa', state: 'missing' }], spf: spfTemp })).toEqual(['DL-9:unknown']);
+    expect(dmarc({ dkim: [{ selector: 'rsa', state: 'error' }], spf: [] })).toEqual(['DL-9:unknown']);
+    expect(dmarc({ dkim: [{ selector: 'rsa', state: 'error' }], spf: spfFail })).toEqual(['DL-9:unknown']);
+    // One pass is enough, whatever the other lookup did
+    expect(dmarc({ dkim: [{ selector: 'rsa', state: 'error' }] })).toEqual([]);
+    expect(dmarc({ spf: spfTemp })).toEqual([]);
+  });
+
+  it('still fails DMARC when the answers are in', () => {
+    const dmarc = (over: Partial<DomainReport>) =>
+      rules([report([], [domain(over)])]).filter((r) => r.startsWith('DL-9'));
+    expect(dmarc({ dkim: [], spf: [{ ip: '192.0.2.10', result: 'softFail' }] })).toEqual(['DL-9:fail']);
+    expect(dmarc({ dkim: [{ selector: 'rsa', state: 'different' }], spf: [] })).toEqual(['DL-9:fail']);
+    // SPF already leaves one address out: the lookup that failed can't change that
+    const mixed = [
+      { ip: '192.0.2.10', result: 'fail' },
+      { ip: '192.0.2.11', result: 'tempError' },
+    ];
+    expect(dmarc({ dkim: [], spf: mixed })).toEqual(['DL-9:fail']);
+  });
+
+  it('takes the worst answer when nodes differ, and an answer over none', () => {
+    const node = (id: string, over: Partial<DomainReport>) => report([], [domain(over)], { id, certificates: [] });
+    const nothing = node('a', { dkim: [], spf: [] });
+    const unknown = node('b', { dkim: [], spf: [{ ip: '192.0.2.10', result: 'tempError' }] });
+    const fails = node('c', { dkim: [], spf: [{ ip: '192.0.2.11', result: 'fail' }] });
+    const passes = node('d', { dkim: [], spf: [{ ip: '192.0.2.12', result: 'pass' }] });
+    const dmarc = (reports: Report[]) => {
+      const graded = grade(reports, LISTS, t);
+      return [
+        ...graded.findings.filter((f) => f.rule === 'DL-9').map((f) => f.grade),
+        ...graded.passed.filter((p) => p.key.startsWith('DL-9')).map((p) => (p.notChecked ? 'not checked' : 'pass')),
+      ];
+    };
+    expect(dmarc([unknown, fails])).toEqual(['fail']);
+    expect(dmarc([nothing, fails])).toEqual(['fail']);
+    expect(dmarc([nothing, passes])).toEqual(['pass']);
+    expect(dmarc([nothing, nothing])).toEqual(['not checked']);
+  });
+
   it('grades MTA-STS and wants TLS reporting with it', () => {
     const uncovered = domain({
       mtaSts: { recordId: 'x', fetched: true, mode: 'enforce', mxNotCovered: ['mx2.example.org'] },
@@ -185,5 +239,7 @@ describe('alarms and worstFor', () => {
   it('gives a domain’s worst failure for its hover card', () => {
     expect(worstFor(graded, 'bad.example.org')?.rule).toBe('DL-8');
     expect(worstFor(graded, 'example.org')).toBeNull();
+    const unjudged = grade([report([], [domain({ dkim: [], spf: [] })])], LISTS, t);
+    expect(worstFor(unjudged, 'example.org')).toBeNull();
   });
 });

@@ -223,7 +223,7 @@ function SenderSettings({ settings, onSaved }: { settings: ReportSettings; onSav
         <p className="text-sm text-muted-foreground">
           {t(
             'schedRep.senderHint',
-            'Reports are DKIM-signed with this address’s domain. A domain without a DKIM key can’t send them.',
+            'Reports are DKIM-signed when this address’s domain has a key, and go out unsigned when it has none.',
           )}
         </p>
       </div>
