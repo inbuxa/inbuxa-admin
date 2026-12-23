@@ -14,6 +14,16 @@ https://git.coffeylabs.org/inbuxa/inbuxa-admin/releases.
 Every version PR adds that version's entry here. CI refuses a version this
 file has no entry for (`tools/changelog-check.sh`).
 
+## [27.1-rc.32] - 2026-12-23
+
+Pairs with inbuxa-server 27.1-rc.72.
+
+### Changed
+- DNS setup: when a domain's DNS is at netcup, the page offers both of
+  netcup's APIs: the REST API, for domains on its CloudDNS, and the older
+  one for the rest. The nameservers don't show which one a domain needs. A
+  server older than 27.1-rc.72 still gets the one choice. (#313)
+
 ## [27.1-rc.31] - 2026-12-22
 
 Pairs with inbuxa-server 27.1-rc.71.
