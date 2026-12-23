@@ -2127,7 +2127,11 @@
     "certOk": "Certificate for {{name}}",
     "noCert": "No certificate for {{name}}",
     "noCertWhy": "Senders connecting to {{name}} get the wrong certificate, and those that check it won’t deliver.",
-    "listSite": "Open the list’s site"
+    "listSite": "Open the list’s site",
+    "dmarc": "DMARC",
+    "dmarcNothing": "can’t tell whether mail passes: inbuxa doesn’t sign for this domain and has no public sending address",
+    "dmarcUnknown": "Couldn't check whether mail from {{domain}} passes DMARC",
+    "dmarcUnknownWhy": "It depends on an SPF or DKIM lookup that failed for now; it’s tried again at the next check."
   },
   "inReports": {
     "policyReject": "Policy: reject",
@@ -2318,7 +2322,7 @@
     "delete": "Delete",
     "senderSaved": "Saved",
     "senderTitle": "Who reports come from",
-    "senderHint": "Reports are DKIM-signed with this address’s domain. A domain without a DKIM key can’t send them.",
+    "senderHint": "Reports are DKIM-signed when this address’s domain has a key, and go out unsigned when it has none.",
     "fromName": "Name",
     "fromAddress": "Address",
     "notDeleted": "Not deleted",
