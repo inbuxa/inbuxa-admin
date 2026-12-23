@@ -40,7 +40,7 @@ import { DEFAULT_KINDS, RECORD_GROUPS } from './records';
 import { parseZone, summarizeFailure, type RecordKind, type ZoneRecord } from './zone';
 import { RESOLVER_NAME } from './liveCheck';
 import type { RecordState } from './recordState';
-import { detectHosting, type DnsHosting } from './detect';
+import { detectHosting, variantsForHost, type DnsHosting } from './detect';
 import { useRecordChecks } from './useRecordChecks';
 import { CopyStep } from './CopyStep';
 import { ProgressRing, StateIcon } from './parts';
@@ -338,8 +338,12 @@ export function ConnectDnsPage({ domainId }: { domainId: string }) {
       setPath('copy');
       setStep(1);
     };
-    const detected = hosting?.variant && variants.some((v) => v.name === hosting.variant) ? hosting.variant : null;
-    const connectedSame = detected ? servers.filter((s) => s['@type'] === detected) : [];
+    const hostVariants = variantsForHost(
+      hosting?.variant,
+      variants.map((v) => v.name),
+    );
+    const detected = hostVariants[0] ?? null;
+    const connectedSame = servers.filter((s) => hostVariants.includes(s['@type']));
     const hostName = hosting?.nameservers[0]?.split('.').slice(-2).join('.');
 
     return (
@@ -396,15 +400,18 @@ export function ConnectDnsPage({ domainId }: { domainId: string }) {
                   {t('dnsWizard.useExisting', 'Use “{{name}}”', { name: srv.description || labelOf(srv['@type']) })}
                 </Button>
               ))}
-              <Button
-                variant={connectedSame.length ? 'outline' : 'default'}
-                onClick={() => pick({ mode: 'new', variant: detected })}
-              >
-                <PlugZap className="h-4 w-4" />
-                {connectedSame.length
-                  ? t('dnsWizard.connectAnother', 'Connect with a new key')
-                  : t('dnsWizard.connectDetected', 'Connect {{provider}}', { provider: labelOf(detected) })}
-              </Button>
+              {hostVariants.map((variant) => (
+                <Button
+                  key={variant}
+                  variant={connectedSame.length ? 'outline' : 'default'}
+                  onClick={() => pick({ mode: 'new', variant })}
+                >
+                  <PlugZap className="h-4 w-4" />
+                  {connectedSame.length && hostVariants.length === 1
+                    ? t('dnsWizard.connectAnother', 'Connect with a new key')
+                    : t('dnsWizard.connectDetected', 'Connect {{provider}}', { provider: labelOf(variant) })}
+                </Button>
+              ))}
               <Button variant="ghost" onClick={copyByHand}>
                 <ClipboardCopy className="h-4 w-4" />
                 {t('dnsWizard.byHand', 'Add the records by hand instead')}

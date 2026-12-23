@@ -67,6 +67,19 @@ const NAMESERVERS: [RegExp, string][] = [
   [/\.hosting\.de$/, 'HostingDe'],
 ];
 
+/**
+ * Hosts with a second API, and the provider type for it. The nameservers do not
+ * tell which one a domain takes: netcup serves domains on its CloudDNS through
+ * a REST API and the rest through the older one.
+ */
+const OTHER_APIS: Record<string, string[]> = { Netcup: ['NetcupRest'] };
+
+/** The detected provider type and the others for the same host, those the server has. */
+export function variantsForHost(variant: string | null | undefined, known: string[]): string[] {
+  if (!variant || !known.includes(variant)) return [];
+  return [variant, ...(OTHER_APIS[variant] ?? []).filter((other) => known.includes(other))];
+}
+
 /** The provider type for a set of nameservers, if they all point to one we know. */
 export function providerForNameservers(nameservers: string[]): string | null {
   const hits = new Set<string>();

@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { providerForNameservers } from './detect';
+import { providerForNameservers, variantsForHost } from './detect';
 
 describe('providerForNameservers', () => {
   it('knows the big hosts', () => {
@@ -24,5 +24,19 @@ describe('providerForNameservers', () => {
     expect(providerForNameservers(['ns1.example-hosting.net'])).toBeNull();
     expect(providerForNameservers(['dean.ns.cloudflare.com', 'ns1.example-hosting.net'])).toBeNull();
     expect(providerForNameservers([])).toBeNull();
+  });
+});
+
+describe('variantsForHost', () => {
+  it('offers both netcup APIs, the older one first', () => {
+    const host = providerForNameservers(['root-dns.netcup.net', 'second-dns.netcup.net']);
+    expect(variantsForHost(host, ['Netcup', 'NetcupRest', 'Hetzner'])).toEqual(['Netcup', 'NetcupRest']);
+  });
+
+  it('offers only what the server has', () => {
+    expect(variantsForHost('Netcup', ['Netcup', 'Hetzner'])).toEqual(['Netcup']);
+    expect(variantsForHost('Hetzner', ['Netcup', 'NetcupRest', 'Hetzner'])).toEqual(['Hetzner']);
+    expect(variantsForHost('Hetzner', ['Netcup'])).toEqual([]);
+    expect(variantsForHost(null, ['Netcup'])).toEqual([]);
   });
 });
